@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { HistoricalCard } from '../types/game'
 import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, possiblePlacementIndexes, selectCard, selectSlot } from './game'
 
-const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda' }
-const sameYear: HistoricalCard = { id: 'same', title: 'Stejný rok', year: 200, description: '', category: 'věda' }
-const later: HistoricalCard = { id: 'later', title: 'Později', year: 300, description: '', category: 'věda' }
+const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda', source: 'Test' }
+const sameYear: HistoricalCard = { id: 'same', title: 'Stejný rok', year: 200, description: '', category: 'věda', source: 'Test' }
+const later: HistoricalCard = { id: 'later', title: 'Později', year: 300, description: '', category: 'věda', source: 'Test' }
 
 describe('vyhodnocení umístění', () => {
   it('přijme kartu mezi správnými sousedy', () => {
@@ -42,7 +42,7 @@ describe('tah hráče', () => {
   })
 
   it('při špatném tahu vyřadí kartu a dobere náhradní', () => {
-    const replacement: HistoricalCard = { id: 'replacement', title: 'Náhradní', year: 250, description: '', category: 'objevy' }
+    const replacement: HistoricalCard = { id: 'replacement', title: 'Náhradní', year: 250, description: '', category: 'objevy', source: 'Test' }
     const state = {
       status: 'playing' as const,
       players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear] }, { id: 'p2', name: 'Hráč 2', hand: [later] }],

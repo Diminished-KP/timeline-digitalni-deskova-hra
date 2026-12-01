@@ -6,7 +6,7 @@ export interface HistoricalCard {
   year: number
   description: string
   category: Category
-  source?: string
+  source: string
 }
 
 export interface Player {
