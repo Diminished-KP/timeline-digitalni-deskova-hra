@@ -1,0 +1,11 @@
+# Udržuje stejná zakončení řádků na Windows, macOS i Linuxu.
+* text=auto eol=lf
+
+# Binární soubory Git nikdy neupravuje.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary

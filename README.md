@@ -1,1 +1,28 @@
-# timeline-digitalni-deskova-hra
+# Timeline — digitální desková hra
+
+Lokální prototyp historické karetní hry pro 2–4 hráče u jednoho zařízení. Hráči řadí události na časovou osu, aniž by před vyhodnocením znali rok dané karty.
+
+## Spuštění
+
+```bash
+npm install
+npm run dev
+```
+
+Poté otevřete adresu, kterou vypíše Vite (obvykle `http://localhost:5173`).
+
+## Kontroly
+
+```bash
+npm run test
+npm run build
+```
+
+Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, takže sestavená aplikace používá relativní cesty a může fungovat i v podadresáři GitHub Pages.
+
+## Pravidla prototypu
+
+- Každý hráč začíná se čtyřmi kartami.
+- Správně umístěná karta zůstává na časové ose; hráč s prázdnou rukou po správném tahu vyhrává.
+- Za špatně umístěnou kartu se dobírá náhradní, je-li ještě v balíčku.
+- Karty uvádějí pouze rok. Události se stejným rokem proto lze řadit v libovolném pořadí vedle sebe.

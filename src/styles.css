@@ -1,0 +1,326 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+
+:root {
+  color: #1b2f2b;
+  background: #f4eddc;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+
+button { font: inherit; }
+
+button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: #a65e2e;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.secondary-button,
+.text-button {
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.primary-button {
+  border: 0;
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  color: #fffdf6;
+  background: #b7512f;
+  box-shadow: 0 4px 0 #7b321e, 0 8px 18px rgb(92 49 33 / 18%);
+  font-weight: 700;
+}
+
+.primary-button:hover:not(:disabled) { transform: translateY(-2px); background: #ca5c36; }
+.primary-button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #7b321e; }
+.primary-button:disabled { cursor: not-allowed; opacity: 0.5; box-shadow: none; }
+
+.secondary-button {
+  border: 1px solid #a99570;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1.1rem;
+  color: #25433e;
+  background: transparent;
+  font-weight: 700;
+}
+.secondary-button:hover { background: #eee3cc; }
+
+/* Úvodní obrazovka */
+.landing-page,
+.setup-page,
+.end-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at 18% 15%, rgb(255 255 255 / 35%) 0 1px, transparent 1.5px) 0 0 / 25px 25px,
+    linear-gradient(135deg, #234943, #18312e 58%, #112623);
+}
+
+.landing-page::before,
+.setup-page::before,
+.end-page::before {
+  position: absolute;
+  inset: 1.25rem;
+  border: 1px solid rgb(244 219 161 / 30%);
+  content: '';
+  pointer-events: none;
+}
+
+.hero-card {
+  z-index: 1;
+  width: min(100%, 39rem);
+  padding: clamp(2.25rem, 7vw, 4.6rem);
+  text-align: center;
+  color: #203933;
+  background: #f7f0df;
+  box-shadow: 0 2rem 3rem rgb(0 0 0 / 24%), inset 0 0 0 7px #ebdfc6;
+  transform: rotate(-1.2deg);
+}
+
+.hero-card .eyebrow { color: #a25b32; }
+.hero-card h1,
+.setup-card h1,
+.end-card h1,
+.turn-banner h1 {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+}
+
+.hero-card h1 { font-size: clamp(4rem, 13vw, 7.7rem); line-height: 0.82; letter-spacing: -0.09em; }
+.hero-card h1 span { color: #b7512f; }
+.hero-intro { max-width: 27rem; margin: 2rem auto 1.6rem; font-size: 1.07rem; line-height: 1.65; }
+.hero-button { min-width: 13rem; font-size: 1.05rem; }
+
+.hero-details {
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 2.7rem;
+  color: #6a6c5a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero-details span + span::before { padding-right: 0.9rem; color: #c9793e; content: '•'; }
+
+.decorative-card {
+  position: absolute;
+  display: grid;
+  width: 11rem;
+  height: 14rem;
+  place-content: center;
+  gap: 0.5rem;
+  border: 7px solid #eadabd;
+  color: #f9f1df;
+  text-align: center;
+  box-shadow: 0 1.2rem 2rem rgb(0 0 0 / 20%);
+}
+.decorative-card b { font-family: Fraunces, Georgia, serif; font-size: 2rem; }
+.decorative-card span { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+.decorative-card-one { top: 13%; left: max(3%, calc(50% - 34rem)); background: #af5a36; transform: rotate(-14deg); }
+.decorative-card-two { right: max(2%, calc(50% - 35rem)); bottom: 14%; background: #315d55; transform: rotate(13deg); }
+.landing-footer { position: absolute; z-index: 1; bottom: 1.5rem; margin: 0; color: #e8d8b6; font-size: 0.8rem; }
+
+/* Výběr počtu hráčů a konec hry */
+.setup-card,
+.end-card {
+  z-index: 1;
+  width: min(100%, 37rem);
+  padding: clamp(2rem, 6vw, 4rem);
+  color: #1d3731;
+  background: #f7f0df;
+  box-shadow: 0 2rem 3rem rgb(0 0 0 / 25%), inset 0 0 0 7px #ebdfc6;
+}
+.setup-card > p:not(.eyebrow),
+.end-card > p:not(.eyebrow) { line-height: 1.65; }
+.setup-card h1,
+.end-card h1 { font-size: clamp(2.15rem, 7vw, 3.45rem); }
+.text-button { display: block; margin: -0.5rem 0 2.7rem; padding: 0.25rem 0; border: 0; color: #8d5133; background: none; font-weight: 700; }
+.text-button:hover { color: #b7512f; transform: translateX(-2px); }
+
+.player-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 2rem 0; }
+.player-options button {
+  display: grid;
+  min-height: 6rem;
+  place-content: center;
+  border: 1px solid #cbbfa5;
+  border-radius: 0.75rem;
+  color: #37524a;
+  background: #fffaf0;
+  cursor: pointer;
+  transition: transform 160ms ease, border 160ms ease, background 160ms ease;
+}
+.player-options button:hover { transform: translateY(-2px); border-color: #b7512f; }
+.player-options button.is-selected { border: 3px solid #b7512f; color: #fffaf0; background: #315d55; }
+.player-options strong { font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1; }
+.player-options span { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 700; }
+.setup-start { width: 100%; font-size: 1.05rem; }
+
+.end-card { text-align: center; }
+.victory-seal {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  margin: -5.8rem auto 1.4rem;
+  place-content: center;
+  border: 5px solid #f7f0df;
+  border-radius: 50%;
+  color: #fff9e9;
+  background: #b7512f;
+  box-shadow: 0 0.3rem 0 #7b321e;
+  font-size: 2rem;
+}
+.winner-stat { padding-top: 0.5rem; color: #7a6246; }
+.end-actions { display: flex; justify-content: center; gap: 0.75rem; margin-top: 2rem; }
+
+/* Herní obrazovka */
+.game-layout { min-height: 100vh; color: #1e3832; background: #f4eddb; }
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4.75rem;
+  padding: 0.75rem clamp(1rem, 4vw, 4rem);
+  color: #faefd9;
+  background: #1f3e39;
+}
+.brand-button { display: flex; align-items: center; gap: 0.6rem; border: 0; color: inherit; background: none; cursor: pointer; font-family: Fraunces, Georgia, serif; font-size: 1.55rem; font-weight: 700; }
+.brand-mark { display: grid; width: 2.2rem; height: 2.2rem; place-content: center; border: 1px solid #ddc596; border-radius: 50%; color: #ddc596; font-size: 1.15rem; }
+.deck-counter { padding: 0.55rem 0.75rem; border: 1px solid rgb(239 217 169 / 25%); border-radius: 0.5rem; color: #e6d8bc; font-size: 0.85rem; }
+.deck-counter span { padding-right: 0.3rem; color: #d99353; font-size: 1.15rem; }
+
+.game-content { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); min-height: calc(100vh - 4.75rem); }
+.players-panel { padding: 2rem 1.25rem; color: #e5ddc9; background: #264c46; }
+.players-list { display: grid; gap: 0.5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.players-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem; min-height: 3.1rem; padding: 0.55rem; border: 1px solid transparent; border-radius: 0.5rem; font-size: 0.83rem; }
+.players-list li strong { color: #d9c8a8; font-size: 0.7rem; }
+.players-list li.is-active { border-color: #d9a259; color: #fff6e7; background: rgb(255 255 255 / 9%); }
+.players-list li.is-eliminated { opacity: 0.48; }
+.player-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #b8c1a2; }
+.is-active .player-dot { background: #f5bf65; box-shadow: 0 0 0 3px rgb(245 191 101 / 18%); }
+
+.board-column { display: grid; grid-template-rows: auto minmax(17rem, 1fr) auto auto; min-width: 0; }
+.turn-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.35rem clamp(1.25rem, 4vw, 3.75rem) 0.7rem; }
+.turn-banner h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.turn-step { color: #806f59; font-size: 0.78rem; font-weight: 700; text-align: right; }
+
+.timeline-section { min-width: 0; padding: 0.5rem clamp(1.25rem, 4vw, 3.75rem) 1.3rem; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 0.7rem; }
+.section-heading h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; }
+.timeline-tip { color: #877762; font-size: 0.76rem; }
+.timeline-scroll { overflow-x: auto; overflow-y: hidden; padding: 0.75rem 0.25rem 1rem; }
+.timeline {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+  min-height: 14rem;
+  padding: 0 0.2rem;
+  background-image: linear-gradient(#b59d75, #b59d75);
+  background-position: center;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+}
+.timeline-item { display: flex; align-items: center; }
+.timeline-slot {
+  display: grid;
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 0.15rem;
+  place-content: center;
+  border: 1px dashed #977849;
+  border-radius: 50%;
+  color: #785c34;
+  background: #f7f0df;
+  cursor: pointer;
+  transition: transform 140ms ease, color 140ms ease, background 140ms ease;
+}
+.timeline-slot:not(:disabled):hover { transform: scale(1.14); color: #fff; background: #b7512f; }
+.timeline-slot:disabled { cursor: default; opacity: 0.47; }
+.timeline-slot.is-selected { transform: scale(1.22); border: 3px solid #f5bf65; color: #fff; background: #b7512f; box-shadow: 0 0 0 4px rgb(183 81 47 / 15%); }
+
+.game-card { width: 10rem; min-height: 11.5rem; padding: 0.85rem; border: 1px solid #d7c7a7; border-radius: 0.45rem; color: #213c35; background: #fffaf0; box-shadow: 0 0.3rem 0.7rem rgb(66 44 22 / 13%); text-align: left; }
+.game-card h3 { margin: 0.45rem 0; font-family: Fraunces, Georgia, serif; font-size: 1rem; line-height: 1.12; }
+.game-card p { display: -webkit-box; overflow: hidden; margin: 0; color: #5e6458; font-size: 0.7rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.card-category { color: #a25b32; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.card-year { display: block; margin-top: 0.8rem; padding-top: 0.45rem; border-top: 1px solid #dfceb0; color: #b7512f; font-family: Fraunces, Georgia, serif; font-size: 1.15rem; }
+.timeline-card { z-index: 1; }
+
+.confirmation-panel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1.25rem, 4vw, 3.75rem); border-top: 1px solid #deceb2; border-bottom: 1px solid #deceb2; background: #ece1cd; }
+.confirmation-text { margin: 0; font-size: 0.91rem; }
+.confirmation-panel .primary-button { flex: 0 0 auto; }
+
+.hand-section { padding: 1.4rem clamp(1.25rem, 4vw, 3.75rem) 2.25rem; background: #f9f3e7; }
+.hand-copy { display: flex; align-items: baseline; gap: 1rem; }
+.hand-copy h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; }
+.hand-copy p:not(.eyebrow) { margin: 0; color: #766c5f; font-size: 0.8rem; }
+.hand-cards { display: flex; gap: 0.9rem; overflow-x: auto; padding: 1.1rem 0.2rem 0.5rem; }
+.game-card-button { flex: 0 0 10rem; cursor: pointer; transition: transform 160ms ease, border 160ms ease, box-shadow 160ms ease; }
+.game-card-button:hover { transform: translateY(-0.35rem); border-color: #b7512f; }
+.game-card-button.is-selected { border: 3px solid #b7512f; background: #fffdf6; box-shadow: 0 0 0 4px rgb(183 81 47 / 16%), 0 0.6rem 0.8rem rgb(66 44 22 / 17%); transform: translateY(-0.55rem); }
+
+/* Vyhodnocení tahu */
+.modal-backdrop { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(17 31 29 / 66%); backdrop-filter: blur(3px); }
+.result-dialog { width: min(100%, 32rem); padding: 2.2rem; border: 7px solid #ebdfc6; text-align: center; background: #fffaf0; box-shadow: 0 1.5rem 3.5rem rgb(0 0 0 / 32%); animation: enter 240ms ease-out; }
+.result-dialog.is-correct { border-top-color: #3b786b; }
+.result-dialog.is-wrong { border-top-color: #b7512f; }
+.result-dialog h2 { margin: 0.15rem 0 0.8rem; font-family: Fraunces, Georgia, serif; font-size: 2rem; }
+.result-icon { display: grid; width: 3.4rem; height: 3.4rem; margin: -3.9rem auto 1.1rem; place-content: center; border: 4px solid #fffaf0; border-radius: 50%; color: #fff; background: #3b786b; font-size: 1.8rem; font-weight: 700; }
+.is-wrong .result-icon { background: #b7512f; }
+.result-dialog > p { line-height: 1.55; }
+.result-description { color: #62685b; font-size: 0.9rem; }
+.source-note { color: #8a785f; font-size: 0.72rem; font-style: italic; }
+.draw-note { padding: 0.7rem; color: #68482c; background: #f1e2c7; font-size: 0.82rem; }
+.result-dialog .primary-button { min-width: 11rem; margin-top: 0.7rem; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(0.8rem) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 780px) {
+  .decorative-card { display: none; }
+  .game-content { grid-template-columns: 1fr; }
+  .players-panel { order: 2; padding: 0.7rem 1rem; }
+  .players-panel .eyebrow { display: none; }
+  .players-list { display: flex; gap: 0.4rem; overflow-x: auto; margin: 0; }
+  .players-list li { flex: 0 0 auto; min-height: 2.3rem; padding: 0.35rem 0.5rem; }
+  .turn-banner { padding-top: 1.1rem; }
+  .turn-step { display: none; }
+  .hand-copy { display: block; }
+  .hand-copy p:not(.eyebrow) { margin-top: 0.25rem; }
+}
+
+@media (max-width: 520px) {
+  .landing-page, .setup-page, .end-page { padding: 1rem; }
+  .landing-page::before, .setup-page::before, .end-page::before { inset: 0.6rem; }
+  .hero-card, .setup-card, .end-card { padding: 2rem 1.35rem; }
+  .hero-details { display: grid; gap: 0.4rem; }
+  .hero-details span + span::before { content: none; }
+  .game-header { padding: 0.7rem 1rem; }
+  .deck-counter { font-size: 0.72rem; }
+  .section-heading { align-items: start; flex-direction: column; gap: 0.25rem; }
+  .confirmation-panel { align-items: stretch; flex-direction: column; }
+  .confirmation-panel .primary-button { width: 100%; }
+  .game-card { width: 9rem; min-height: 10.5rem; }
+  .game-card-button { flex-basis: 9rem; }
+  .result-dialog { padding: 2rem 1.25rem 1.4rem; }
+  .end-actions { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
