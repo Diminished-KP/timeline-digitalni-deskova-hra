@@ -26,6 +26,13 @@ describe('tah hráče', () => {
     expect(canConfirmTurn(state)).toBe(false)
   })
 
+  it('použije zadaná jména hráčů a pro prázdné jméno zachová výchozí označení', () => {
+    const cards = [earlier, sameYear, later, ...Array.from({ length: 10 }, (_, index) => ({ ...later, id: `name${index}`, year: 400 + index }))]
+    const state = createGame(2, cards, () => 0, ['Ada', '   '])
+
+    expect(state.players.map((player) => player.name)).toEqual(['Ada', 'Hráč 2'])
+  })
+
   it('přidá správně umístěnou kartu na časovou osu', () => {
     const state = {
       status: 'playing' as const,

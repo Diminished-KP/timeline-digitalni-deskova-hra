@@ -12,8 +12,8 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('menu')
   const [game, setGame] = useState<GameState | null>(null)
 
-  const startGame = (playerCount: number) => {
-    setGame(createGame(playerCount))
+  const startGame = (playerCount: number, playerNames: string[]) => {
+    setGame(createGame(playerCount, undefined, undefined, playerNames))
     setScreen('game')
   }
 

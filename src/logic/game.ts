@@ -31,7 +31,12 @@ export function possiblePlacementIndexes(timeline: readonly HistoricalCard[], ca
   )
 }
 
-export function createGame(playerCount: number, cards = historicalCards, random = Math.random): GameState {
+export function createGame(
+  playerCount: number,
+  cards = historicalCards,
+  random = Math.random,
+  playerNames: readonly string[] = [],
+): GameState {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) {
     throw new Error('Počet hráčů musí být od 2 do 4.')
   }
@@ -48,7 +53,7 @@ export function createGame(playerCount: number, cards = historicalCards, random 
 
   const players: Player[] = Array.from({ length: playerCount }, (_, index) => ({
     id: `player-${index + 1}`,
-    name: `Hráč ${index + 1}`,
+    name: playerNames[index]?.trim() || `Hráč ${index + 1}`,
     hand: shuffled.splice(0, CARDS_PER_PLAYER),
   }))
 

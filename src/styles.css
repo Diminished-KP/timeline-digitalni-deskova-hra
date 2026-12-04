@@ -147,6 +147,8 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
   background: #f7f0df;
   box-shadow: 0 2rem 3rem rgb(0 0 0 / 25%), inset 0 0 0 7px #ebdfc6;
 }
+.setup-page,
+.end-page { overflow: auto; }
 .setup-card > p:not(.eyebrow),
 .end-card > p:not(.eyebrow) { line-height: 1.65; }
 .setup-card h1,
@@ -170,9 +172,19 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .player-options button.is-selected { border: 3px solid #b7512f; color: #fffaf0; background: #315d55; }
 .player-options strong { font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1; }
 .player-options span { margin-top: 0.3rem; font-size: 0.78rem; font-weight: 700; }
+.player-names { display: grid; gap: 0.8rem; margin: 0 0 2rem; padding: 1.15rem; border: 1px solid #d5c6a9; border-radius: 0.75rem; background: #fffaf0; }
+.player-names legend { padding: 0 0.3rem; color: #37524a; font-family: Fraunces, Georgia, serif; font-size: 1.15rem; font-weight: 700; }
+.player-names > p { margin: -0.15rem 0 0.15rem; color: #766c5f; font-size: 0.82rem; line-height: 1.45; }
+.player-names label { display: grid; grid-template-columns: minmax(4.5rem, 0.4fr) 1fr; align-items: center; gap: 0.75rem; color: #37524a; font-size: 0.88rem; font-weight: 700; }
+.player-names input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbbfa5; border-radius: 0.45rem; color: #1d3731; background: #fffdf6; font: inherit; }
+.player-names input:focus { border-color: #b7512f; outline: 2px solid rgb(183 81 47 / 18%); outline-offset: 1px; }
 .setup-start { width: 100%; font-size: 1.05rem; }
 
 .end-card { text-align: center; }
+.end-timeline { margin: 1.75rem -1.2rem 0; padding: 1.1rem 1.2rem 0; border-top: 1px solid #deceb2; text-align: left; }
+.end-timeline .timeline-section { padding: 0; }
+.end-timeline .timeline { min-height: 12.5rem; }
+.end-timeline .game-card { width: 9rem; min-height: 10.4rem; }
 .victory-seal {
   display: grid;
   width: 5rem;
@@ -204,6 +216,9 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .brand-mark { display: grid; width: 2.2rem; height: 2.2rem; place-content: center; border: 1px solid #ddc596; border-radius: 50%; color: #ddc596; font-size: 1.15rem; }
 .deck-counter { padding: 0.55rem 0.75rem; border: 1px solid rgb(239 217 169 / 25%); border-radius: 0.5rem; color: #e6d8bc; font-size: 0.85rem; }
 .deck-counter span { padding-right: 0.3rem; color: #d99353; font-size: 1.15rem; }
+.turn-indicator { position: fixed; z-index: 3; top: 5.6rem; right: clamp(0.8rem, 2.5vw, 2rem); display: grid; gap: 0.12rem; min-width: 9.5rem; padding: 0.6rem 0.8rem; border: 1px solid #d9a259; border-radius: 0.55rem; color: #fff8e9; background: #264c46; box-shadow: 0 0.5rem 1rem rgb(28 54 48 / 18%); }
+.turn-indicator span { color: #ead9b9; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.turn-indicator strong { font-family: Fraunces, Georgia, serif; font-size: 1rem; }
 
 .game-content { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); min-height: calc(100vh - 4.75rem); }
 .players-panel { padding: 2rem 1.25rem; color: #e5ddc9; background: #264c46; }
@@ -293,32 +308,80 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 
 @media (max-width: 780px) {
   .decorative-card { display: none; }
+  .game-header { position: sticky; z-index: 5; top: 0; min-height: 4rem; }
   .game-content { grid-template-columns: 1fr; }
-  .players-panel { order: 2; padding: 0.7rem 1rem; }
+  .players-panel { order: 0; padding: 0.65rem 1rem; }
   .players-panel .eyebrow { display: none; }
   .players-list { display: flex; gap: 0.4rem; overflow-x: auto; margin: 0; }
   .players-list li { flex: 0 0 auto; min-height: 2.3rem; padding: 0.35rem 0.5rem; }
   .turn-banner { padding-top: 1.1rem; }
   .turn-step { display: none; }
+  .turn-indicator { position: sticky; z-index: 4; top: 4rem; right: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; min-width: 0; padding: 0.65rem 1rem; border-width: 0 0 1px; border-radius: 0; box-shadow: 0 0.4rem 0.8rem rgb(28 54 48 / 12%); }
+  .turn-indicator span::after { content: ':'; }
   .hand-copy { display: block; }
   .hand-copy p:not(.eyebrow) { margin-top: 0.25rem; }
 }
 
 @media (max-width: 520px) {
   .landing-page, .setup-page, .end-page { padding: 1rem; }
+  .landing-page { display: block; overflow: auto; }
+  .setup-page, .end-page { display: block; padding-top: 2rem; padding-bottom: 2rem; }
   .landing-page::before, .setup-page::before, .end-page::before { inset: 0.6rem; }
   .hero-card, .setup-card, .end-card { padding: 2rem 1.35rem; }
+  .hero-card { margin: 1.25rem auto; transform: none; }
+  .setup-card, .end-card { width: 100%; }
   .hero-details { display: grid; gap: 0.4rem; }
   .hero-details span + span::before { content: none; }
-  .game-header { padding: 0.7rem 1rem; }
+  .landing-footer { position: static; margin: 1.5rem auto 0; text-align: center; }
+  .game-header { min-height: 3.75rem; padding: 0.55rem 0.8rem; }
+  .brand-button { gap: 0.4rem; font-size: 1.3rem; }
+  .brand-mark { width: 1.9rem; height: 1.9rem; }
   .deck-counter { font-size: 0.72rem; }
+  .turn-indicator { top: 3.75rem; min-height: 3.1rem; padding: 0.6rem 0.9rem; }
+  .turn-indicator strong { font-size: 1.05rem; }
+  .players-panel { padding: 0.55rem 0.75rem; }
+  .players-list { gap: 0.35rem; }
+  .players-list li { min-height: 2.75rem; padding: 0.4rem 0.55rem; font-size: 0.78rem; }
+  .players-list li strong { font-size: 0.66rem; }
+  .board-column { grid-template-rows: auto auto auto; }
+  .turn-banner { display: none; }
+  .timeline-section { padding: 0.8rem 0.9rem 0.6rem; }
   .section-heading { align-items: start; flex-direction: column; gap: 0.25rem; }
+  .timeline-section .eyebrow { display: none; }
+  .timeline-scroll { margin: 0 -0.9rem; padding: 0.65rem 0.9rem 1rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .timeline { min-height: 11.5rem; }
+  .timeline-card { scroll-snap-align: center; }
+  .timeline-slot { width: 2.6rem; height: 2.6rem; margin: 0 0.18rem; }
+  .game-card { width: 8.25rem; min-height: 9.7rem; padding: 0.7rem; }
+  .game-card h3 { font-size: 0.92rem; }
+  .game-card p { -webkit-line-clamp: 2; }
+  .card-year { margin-top: 0.55rem; font-size: 1.05rem; }
+  .confirmation-panel { position: sticky; z-index: 3; bottom: 0; gap: 0.65rem; padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom)); box-shadow: 0 -0.45rem 0.8rem rgb(74 54 31 / 10%); }
+  .confirmation-panel .eyebrow { display: none; }
+  .confirmation-text { font-size: 0.8rem; line-height: 1.35; }
+  .confirmation-panel .primary-button { min-height: 2.9rem; padding: 0.65rem 0.75rem; }
+  .hand-section { padding: 1.2rem 0.9rem calc(1.7rem + env(safe-area-inset-bottom)); }
+  .hand-cards { gap: 0.7rem; margin: 0 -0.9rem; padding: 1rem 0.9rem 0.65rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .game-card-button { flex-basis: 8.25rem; min-height: 10rem; scroll-snap-align: start; }
+  .result-dialog { width: 100%; padding: 1.8rem 1.25rem calc(1.35rem + env(safe-area-inset-bottom)); border-width: 6px 0 0; }
+  .modal-backdrop { align-items: end; padding: 1rem 0 0; }
+  .result-dialog .primary-button { width: 100%; min-height: 3rem; }
+  .victory-seal { margin-top: 0; }
+  .player-options { gap: 0.55rem; margin: 1.5rem 0; }
+  .player-options button { min-height: 4.8rem; }
+  .player-names input { min-height: 2.8rem; font-size: 1rem; }
+  .end-actions { flex-direction: column; }
+  .player-names label { grid-template-columns: 1fr; gap: 0.25rem; }
+  .end-timeline { margin-right: -0.35rem; margin-left: -0.35rem; padding-right: 0.35rem; padding-left: 0.35rem; }
+}
+
+@media (max-width: 360px) {
+  .brand-button > span:last-child { display: none; }
+  .deck-counter { padding: 0.5rem; }
+  .deck-counter span { display: none; }
+  .players-list li strong { display: none; }
   .confirmation-panel { align-items: stretch; flex-direction: column; }
   .confirmation-panel .primary-button { width: 100%; }
-  .game-card { width: 9rem; min-height: 10.5rem; }
-  .game-card-button { flex-basis: 9rem; }
-  .result-dialog { padding: 2rem 1.25rem 1.4rem; }
-  .end-actions { flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
