@@ -79,10 +79,47 @@ export function selectCard(state: GameState, cardId: string): GameState {
   }
 }
 
+export function pickCard(state: GameState, cardId: string): GameState {
+  const activePlayer = state.players[state.activePlayerIndex]
+  if (state.status !== 'playing' || !activePlayer.hand.some((card) => card.id === cardId)) return state
+
+  return {
+    ...state,
+    selectedCardId: cardId,
+    selectedSlot: undefined,
+  }
+}
+
+export function returnCardToHand(state: GameState): GameState {
+  if (state.status !== 'playing' || !state.selectedCardId) return state
+
+  return {
+    ...state,
+    selectedCardId: undefined,
+    selectedSlot: undefined,
+  }
+}
+
 export function selectSlot(state: GameState, slot: number): GameState {
   if (state.status !== 'playing' || !state.selectedCardId || slot < 0 || slot > state.timeline.length) return state
 
   return { ...state, selectedSlot: slot }
+}
+
+export function placeCard(state: GameState, cardId: string, slot: number): GameState {
+  const activePlayer = state.players[state.activePlayerIndex]
+  if (
+    state.status !== 'playing'
+    || !activePlayer.hand.some((card) => card.id === cardId)
+    || slot < 0
+    || slot > state.timeline.length
+  ) return state
+
+  return {
+    ...state,
+    selectedCardId: cardId,
+    selectedSlot: slot,
+  }
 }
 
 export function canConfirmTurn(state: GameState): boolean {

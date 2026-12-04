@@ -1,3 +1,4 @@
+import type { PointerEventHandler } from 'react'
 import type { HistoricalCard } from '../types/game'
 import { GameCard } from './GameCard'
 
@@ -5,26 +6,47 @@ interface HandProps {
   playerName: string
   cards: HistoricalCard[]
   selectedCardId?: string
+  placedCardId?: string
+  draggedCardId?: string
+  isDropTarget?: boolean
   disabled: boolean
-  onSelect: (cardId: string) => void
+  onCardPointerDown: (card: HistoricalCard, event: Parameters<PointerEventHandler<HTMLButtonElement>>[0]) => void
+  onCardPointerMove: PointerEventHandler<HTMLButtonElement>
+  onCardPointerUp: PointerEventHandler<HTMLButtonElement>
+  onCardPointerCancel: PointerEventHandler<HTMLButtonElement>
 }
 
-export function Hand({ playerName, cards, selectedCardId, disabled, onSelect }: HandProps) {
+export function Hand({
+  playerName,
+  cards,
+  selectedCardId,
+  placedCardId,
+  draggedCardId,
+  isDropTarget = false,
+  disabled,
+  onCardPointerDown,
+  onCardPointerMove,
+  onCardPointerUp,
+  onCardPointerCancel,
+}: HandProps) {
   return (
-    <section className="hand-section" aria-label={`Ruka hráče ${playerName}`}>
+    <section className={`hand-section ${isDropTarget ? 'is-drop-target' : ''}`} data-hand-bank aria-label={`Ruka hráče ${playerName}`}>
       <div className="hand-copy">
         <p className="eyebrow">{playerName} na tahu</p>
-        <h2>Vyberte kartu</h2>
-        <p>Datum je skryté. Klikněte na kartu a potom vyberte mezeru na časové ose.</p>
+        <h2>Přetáhněte kartu</h2>
+        <p>Podržte kartu a pusťte ji na časové ose. Vrácením sem ji uložíte zpět do ruky.</p>
       </div>
       <div className="hand-cards">
-        {cards.map((card) => (
+        {cards.filter((card) => card.id !== placedCardId).map((card) => (
           <GameCard
             key={card.id}
             card={card}
             selected={card.id === selectedCardId}
-            onClick={disabled ? undefined : () => onSelect(card.id)}
-            className="hand-card"
+            onPointerDown={disabled ? undefined : (event) => onCardPointerDown(card, event)}
+            onPointerMove={disabled ? undefined : onCardPointerMove}
+            onPointerUp={disabled ? undefined : onCardPointerUp}
+            onPointerCancel={disabled ? undefined : onCardPointerCancel}
+            className={`hand-card ${card.id === draggedCardId ? 'is-dragging' : ''}`}
           />
         ))}
       </div>

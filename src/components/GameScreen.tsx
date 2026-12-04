@@ -1,5 +1,7 @@
-import type { GameState } from '../types/game'
-import { canConfirmTurn, confirmTurn, continueToNextTurn, selectCard, selectSlot } from '../logic/game'
+import { useState, type PointerEvent as ReactPointerEvent } from 'react'
+import type { GameState, HistoricalCard } from '../types/game'
+import { canConfirmTurn, confirmTurn, continueToNextTurn, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
+import { GameCard } from './GameCard'
 import { Hand } from './Hand'
 import { PlayerStatus } from './PlayerStatus'
 import { Timeline } from './Timeline'
@@ -10,10 +12,96 @@ interface GameScreenProps {
   onReturnToMenu: () => void
 }
 
+interface DragState {
+  card: HistoricalCard
+  pointerId: number
+  startX: number
+  startY: number
+  x: number
+  y: number
+  hasMoved: boolean
+  wasPicked: boolean
+  wasPlaced: boolean
+}
+
+type DropTarget = { type: 'slot'; slot: number } | { type: 'hand' } | undefined
+
+const DRAG_THRESHOLD = 8
+
 export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) {
   const activePlayer = game.players[game.activePlayerIndex]
   const selectedCard = activePlayer.hand.find((card) => card.id === game.selectedCardId)
   const readyToConfirm = canConfirmTurn(game)
+  const [dragState, setDragState] = useState<DragState | null>(null)
+
+  const getDropTarget = (clientX: number, clientY: number): DropTarget => {
+    const target = document.elementFromPoint(clientX, clientY)
+    const slot = target?.closest<HTMLElement>('[data-timeline-slot]')
+    if (slot) {
+      const index = Number(slot.dataset.timelineSlot)
+      if (Number.isInteger(index)) return { type: 'slot', slot: index }
+    }
+
+    return target?.closest('[data-hand-bank]') ? { type: 'hand' } : undefined
+  }
+
+  const startCardDrag = (card: HistoricalCard, event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+
+    const wasPicked = game.selectedCardId === card.id
+    const wasPlaced = wasPicked && game.selectedSlot !== undefined
+    if (!wasPicked) onChange(pickCard(game, card.id))
+
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDragState({
+      card,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      hasMoved: false,
+      wasPicked,
+      wasPlaced,
+    })
+  }
+
+  const moveCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return
+
+    const hasMoved = dragState.hasMoved
+      || Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY) >= DRAG_THRESHOLD
+
+    setDragState({ ...dragState, x: event.clientX, y: event.clientY, hasMoved })
+  }
+
+  const finishCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!dragState || dragState.pointerId !== event.pointerId) return
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    const completedDrag = dragState
+    setDragState(null)
+
+    if (!completedDrag.hasMoved) {
+      if (completedDrag.wasPicked && !completedDrag.wasPlaced) onChange(returnCardToHand(game))
+      return
+    }
+
+    const dropTarget = getDropTarget(event.clientX, event.clientY)
+    if (dropTarget?.type === 'slot') {
+      onChange(placeCard(game, completedDrag.card.id, dropTarget.slot))
+    } else if (dropTarget?.type === 'hand') {
+      onChange(returnCardToHand(game))
+    }
+  }
+
+  const cancelCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (dragState?.pointerId !== event.pointerId) return
+    setDragState(null)
+  }
+
+  const dropTarget = dragState ? getDropTarget(dragState.x, dragState.y) : undefined
 
   return (
     <main className="game-layout">
@@ -49,33 +137,47 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             selectedSlot={game.selectedSlot}
             canSelectSlot={Boolean(game.selectedCardId)}
             onSelectSlot={(slot) => onChange(selectSlot(game, slot))}
+            pendingCard={selectedCard}
+            canConfirmPlacement={readyToConfirm}
+            onConfirmPlacement={() => onChange(confirmTurn(game))}
+            dropTargetSlot={dropTarget?.type === 'slot' ? dropTarget.slot : undefined}
+            onPendingCardPointerDown={(event) => selectedCard && startCardDrag(selectedCard, event)}
+            onPendingCardPointerMove={moveCardDrag}
+            onPendingCardPointerUp={finishCardDrag}
+            onPendingCardPointerCancel={cancelCardDrag}
           />
 
-          <section className="confirmation-panel" aria-live="polite">
-            <div>
-              <p className="eyebrow">Váš tah</p>
-              <p className="confirmation-text">
-                {selectedCard
-                  ? game.selectedSlot !== undefined
-                    ? `Karta „${selectedCard.title}“ je připravena k odhalení.`
-                    : 'Teď vyberte mezeru na časové ose.'
-                  : 'Vyberte jednu kartu ze své ruky.'}
-              </p>
-            </div>
-            <button type="button" className="primary-button" disabled={!readyToConfirm} onClick={() => onChange(confirmTurn(game))}>
-              Potvrdit umístění
-            </button>
+          <section className="drag-instructions" aria-live="polite">
+            <p>
+              {selectedCard
+                ? game.selectedSlot !== undefined
+                  ? 'Umístění zkontrolujte fajfkou pod kartou, nebo ji přetáhněte zpět do ruky.'
+                  : 'Teď kartu přetáhněte do vybrané mezery na časové ose.'
+                : 'Zvedněte kartu z ruky a přetáhněte ji na časovou osu.'}
+            </p>
           </section>
 
           <Hand
             playerName={activePlayer.name}
             cards={activePlayer.hand}
             selectedCardId={game.selectedCardId}
+            placedCardId={game.selectedSlot !== undefined ? selectedCard?.id : undefined}
+            draggedCardId={dragState?.card.id}
+            isDropTarget={dropTarget?.type === 'hand'}
             disabled={false}
-            onSelect={(cardId) => onChange(selectCard(game, cardId))}
+            onCardPointerDown={startCardDrag}
+            onCardPointerMove={moveCardDrag}
+            onCardPointerUp={finishCardDrag}
+            onCardPointerCancel={cancelCardDrag}
           />
         </div>
       </div>
+
+      {dragState && (
+        <div className="drag-card-ghost" style={{ left: dragState.x, top: dragState.y }} aria-hidden="true">
+          <GameCard card={dragState.card} className="drag-ghost-card" />
+        </div>
+      )}
 
       {game.status === 'result' && game.lastTurn && (
         <div className="modal-backdrop" role="presentation">

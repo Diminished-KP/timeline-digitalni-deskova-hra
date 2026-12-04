@@ -1,3 +1,4 @@
+import type { PointerEventHandler } from 'react'
 import type { HistoricalCard } from '../types/game'
 import { GameCard } from './GameCard'
 
@@ -6,6 +7,14 @@ interface TimelineProps {
   selectedSlot?: number
   canSelectSlot?: boolean
   onSelectSlot?: (slot: number) => void
+  pendingCard?: HistoricalCard
+  canConfirmPlacement?: boolean
+  onConfirmPlacement?: () => void
+  dropTargetSlot?: number
+  onPendingCardPointerDown?: PointerEventHandler<HTMLDivElement>
+  onPendingCardPointerMove?: PointerEventHandler<HTMLDivElement>
+  onPendingCardPointerUp?: PointerEventHandler<HTMLDivElement>
+  onPendingCardPointerCancel?: PointerEventHandler<HTMLDivElement>
   showSlots?: boolean
   isReadOnly?: boolean
 }
@@ -15,6 +24,14 @@ export function Timeline({
   selectedSlot,
   canSelectSlot = false,
   onSelectSlot,
+  pendingCard,
+  canConfirmPlacement = false,
+  onConfirmPlacement,
+  dropTargetSlot,
+  onPendingCardPointerDown,
+  onPendingCardPointerMove,
+  onPendingCardPointerUp,
+  onPendingCardPointerCancel,
   showSlots = true,
   isReadOnly = false,
 }: TimelineProps) {
@@ -25,17 +42,26 @@ export function Timeline({
           <p className="eyebrow">{isReadOnly ? 'Výsledek hry' : 'Herní plocha'}</p>
           <h2>Časová osa</h2>
         </div>
-        {!isReadOnly && <span className="timeline-tip">Vyberte mezeru, kam kartu zařadíte.</span>}
+        {!isReadOnly && <span className="timeline-tip">Přetáhněte kartu do mezery na časové ose.</span>}
       </div>
       <div className="timeline-scroll">
         <div className="timeline">
           {cards.map((card, index) => (
             <div className="timeline-item" key={card.id}>
               {showSlots && (
-                <TimelineSlot
+                <Placement
+                  slot={index}
                   selected={selectedSlot === index}
+                  dropTarget={dropTargetSlot === index}
+                  card={selectedSlot === index ? pendingCard : undefined}
+                  canConfirm={canConfirmPlacement}
+                  onConfirm={onConfirmPlacement}
                   disabled={!canSelectSlot}
                   onClick={() => onSelectSlot?.(index)}
+                  onPointerDown={onPendingCardPointerDown}
+                  onPointerMove={onPendingCardPointerMove}
+                  onPointerUp={onPendingCardPointerUp}
+                  onPointerCancel={onPendingCardPointerCancel}
                   label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
                 />
               )}
@@ -43,10 +69,19 @@ export function Timeline({
             </div>
           ))}
           {showSlots && (
-            <TimelineSlot
+            <Placement
+              slot={cards.length}
               selected={selectedSlot === cards.length}
+              dropTarget={dropTargetSlot === cards.length}
+              card={selectedSlot === cards.length ? pendingCard : undefined}
+              canConfirm={canConfirmPlacement}
+              onConfirm={onConfirmPlacement}
               disabled={!canSelectSlot}
               onClick={() => onSelectSlot?.(cards.length)}
+              onPointerDown={onPendingCardPointerDown}
+              onPointerMove={onPendingCardPointerMove}
+              onPointerUp={onPendingCardPointerUp}
+              onPointerCancel={onPendingCardPointerCancel}
               label="Za poslední kartu"
             />
           )}
@@ -56,18 +91,68 @@ export function Timeline({
   )
 }
 
-interface TimelineSlotProps {
+interface PlacementProps {
+  slot: number
   selected: boolean
+  dropTarget: boolean
+  card?: HistoricalCard
+  canConfirm: boolean
+  onConfirm?: () => void
   disabled: boolean
   onClick: () => void
   label: string
+  onPointerDown?: PointerEventHandler<HTMLDivElement>
+  onPointerMove?: PointerEventHandler<HTMLDivElement>
+  onPointerUp?: PointerEventHandler<HTMLDivElement>
+  onPointerCancel?: PointerEventHandler<HTMLDivElement>
 }
 
-function TimelineSlot({ selected, disabled, onClick, label }: TimelineSlotProps) {
+function Placement({
+  slot,
+  selected,
+  dropTarget,
+  card,
+  canConfirm,
+  onConfirm,
+  disabled,
+  onClick,
+  label,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+}: PlacementProps) {
+  if (selected && card) {
+    return (
+      <div
+        className={`placement-preview ${dropTarget ? 'is-drop-target' : ''}`}
+        data-timeline-slot={slot}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+      >
+        <GameCard card={card} className="placement-card" />
+        {canConfirm && (
+          <button
+            type="button"
+            className="placement-confirm"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={onConfirm}
+            aria-label={`Potvrdit umístění karty ${card.title}`}
+          >
+            ✓
+          </button>
+        )}
+      </div>
+    )
+  }
+
   return (
     <button
       type="button"
-      className={`timeline-slot ${selected ? 'is-selected' : ''}`}
+      className={`timeline-slot ${selected ? 'is-selected' : ''} ${dropTarget ? 'is-drop-target' : ''}`}
+      data-timeline-slot={slot}
       disabled={disabled}
       onClick={onClick}
       aria-label={label}

@@ -1,3 +1,4 @@
+import type { PointerEventHandler } from 'react'
 import type { HistoricalCard } from '../types/game'
 
 interface GameCardProps {
@@ -5,10 +6,24 @@ interface GameCardProps {
   revealYear?: boolean
   selected?: boolean
   onClick?: () => void
+  onPointerDown?: PointerEventHandler<HTMLButtonElement>
+  onPointerMove?: PointerEventHandler<HTMLButtonElement>
+  onPointerUp?: PointerEventHandler<HTMLButtonElement>
+  onPointerCancel?: PointerEventHandler<HTMLButtonElement>
   className?: string
 }
 
-export function GameCard({ card, revealYear = false, selected = false, onClick, className = '' }: GameCardProps) {
+export function GameCard({
+  card,
+  revealYear = false,
+  selected = false,
+  onClick,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  className = '',
+}: GameCardProps) {
   const content = (
     <>
       <span className="card-category">{card.category}</span>
@@ -18,12 +33,16 @@ export function GameCard({ card, revealYear = false, selected = false, onClick, 
     </>
   )
 
-  if (onClick) {
+  if (onClick || onPointerDown) {
     return (
       <button
         type="button"
         className={`game-card game-card-button ${selected ? 'is-selected' : ''} ${className}`}
         onClick={onClick}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         aria-pressed={selected}
       >
         {content}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HistoricalCard } from '../types/game'
-import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, possiblePlacementIndexes, selectCard, selectSlot } from './game'
+import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
 
 const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda', source: 'Test' }
 const sameYear: HistoricalCard = { id: 'same', title: 'Stejný rok', year: 200, description: '', category: 'věda', source: 'Test' }
@@ -31,6 +31,25 @@ describe('tah hráče', () => {
     const state = createGame(2, cards, () => 0, ['Ada', '   '])
 
     expect(state.players.map((player) => player.name)).toEqual(['Ada', 'Hráč 2'])
+  })
+
+  it('umožní kartu zvednout, umístit a vrátit zpět do ruky', () => {
+    const state = {
+      status: 'playing' as const,
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear] }, { id: 'p2', name: 'Hráč 2', hand: [later] }],
+      activePlayerIndex: 0,
+      timeline: [earlier, later],
+      deck: [],
+    }
+    const picked = pickCard(state, sameYear.id)
+    const placed = placeCard(picked, sameYear.id, 1)
+    const returned = returnCardToHand(placed)
+
+    expect(picked.selectedCardId).toBe(sameYear.id)
+    expect(picked.selectedSlot).toBeUndefined()
+    expect(canConfirmTurn(placed)).toBe(true)
+    expect(returned.selectedCardId).toBeUndefined()
+    expect(returned.selectedSlot).toBeUndefined()
   })
 
   it('přidá správně umístěnou kartu na časovou osu', () => {
