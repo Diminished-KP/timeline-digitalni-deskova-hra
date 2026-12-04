@@ -13,6 +13,7 @@ export interface Player {
   id: string
   name: string
   hand: HistoricalCard[]
+  score: number
   eliminated?: boolean
 }
 
@@ -24,6 +25,7 @@ export interface TurnResult {
   drawnCard?: HistoricalCard
   playerName: string
   placementIndex: number
+  scoreChange: number
 }
 
 export interface GameState {

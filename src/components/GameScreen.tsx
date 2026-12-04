@@ -1,6 +1,6 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
-import { canConfirmTurn, confirmTurn, continueToNextTurn, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
+import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
 import { GameCard } from './GameCard'
 import { Hand } from './Hand'
 import { PlayerStatus } from './PlayerStatus'
@@ -22,9 +22,10 @@ interface DragState {
   hasMoved: boolean
   wasPicked: boolean
   wasPlaced: boolean
+  dropTarget?: DropTarget
 }
 
-type DropTarget = { type: 'slot'; slot: number } | { type: 'hand' } | undefined
+type DropTarget = { type: 'slot'; slot: number } | { type: 'hand'; insertIndex: number } | undefined
 
 const DRAG_THRESHOLD = 8
 
@@ -42,7 +43,16 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       if (Number.isInteger(index)) return { type: 'slot', slot: index }
     }
 
-    return target?.closest('[data-hand-bank]') ? { type: 'hand' } : undefined
+    if (!target?.closest('[data-hand-bank]')) return undefined
+
+    const handCards = Array.from(document.querySelectorAll<HTMLElement>('[data-hand-card-id]'))
+      .filter((card) => card.dataset.handCardId !== dragState?.card.id)
+    const insertIndex = handCards.findIndex((card) => {
+      const bounds = card.getBoundingClientRect()
+      return clientX < bounds.left + bounds.width / 2
+    })
+
+    return { type: 'hand', insertIndex: insertIndex === -1 ? handCards.length : insertIndex }
   }
 
   const startCardDrag = (card: HistoricalCard, event: ReactPointerEvent<HTMLElement>) => {
@@ -73,7 +83,13 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     const hasMoved = dragState.hasMoved
       || Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY) >= DRAG_THRESHOLD
 
-    setDragState({ ...dragState, x: event.clientX, y: event.clientY, hasMoved })
+    setDragState({
+      ...dragState,
+      x: event.clientX,
+      y: event.clientY,
+      hasMoved,
+      dropTarget: getDropTarget(event.clientX, event.clientY),
+    })
   }
 
   const finishCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
@@ -92,7 +108,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     if (dropTarget?.type === 'slot') {
       onChange(placeCard(game, completedDrag.card.id, dropTarget.slot))
     } else if (dropTarget?.type === 'hand') {
-      onChange(returnCardToHand(game))
+      onChange(moveCardInHand(game, completedDrag.card.id, dropTarget.insertIndex))
     }
   }
 
@@ -101,7 +117,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     setDragState(null)
   }
 
-  const dropTarget = dragState ? getDropTarget(dragState.x, dragState.y) : undefined
+  const dropTarget = dragState?.dropTarget
 
   return (
     <main className="game-layout">
@@ -163,6 +179,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             selectedCardId={game.selectedCardId}
             placedCardId={game.selectedSlot !== undefined ? selectedCard?.id : undefined}
             draggedCardId={dragState?.card.id}
+            handDropIndex={dropTarget?.type === 'hand' ? dropTarget.insertIndex : undefined}
             isDropTarget={dropTarget?.type === 'hand'}
             disabled={false}
             onCardPointerDown={startCardDrag}
@@ -190,6 +207,9 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             </p>
             <p className="result-description">{game.lastTurn.card.description}</p>
             {game.lastTurn.card.source && <p className="source-note">Zdroj: {game.lastTurn.card.source}</p>}
+            <p className={`score-change ${game.lastTurn.scoreChange > 0 ? 'is-positive' : 'is-negative'}`}>
+              {game.lastTurn.scoreChange > 0 ? '+1 bod' : '−1 bod'}
+            </p>
             {!game.lastTurn.wasCorrect && (
               <p className="draw-note">
                 {game.lastTurn.drawnCard ? 'Za chybnou kartu jste si dobrali náhradní kartu.' : 'Balíček je prázdný, náhradní kartu nelze dobrat.'}

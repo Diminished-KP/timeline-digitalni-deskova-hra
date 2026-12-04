@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HistoricalCard } from '../types/game'
-import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
+import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, moveCardInHand, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
 
 const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda', source: 'Test' }
 const sameYear: HistoricalCard = { id: 'same', title: 'Stejný rok', year: 200, description: '', category: 'věda', source: 'Test' }
@@ -31,12 +31,13 @@ describe('tah hráče', () => {
     const state = createGame(2, cards, () => 0, ['Ada', '   '])
 
     expect(state.players.map((player) => player.name)).toEqual(['Ada', 'Hráč 2'])
+    expect(state.players.map((player) => player.score)).toEqual([0, 0])
   })
 
   it('umožní kartu zvednout, umístit a vrátit zpět do ruky', () => {
     const state = {
       status: 'playing' as const,
-      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear] }, { id: 'p2', name: 'Hráč 2', hand: [later] }],
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear], score: 0 }, { id: 'p2', name: 'Hráč 2', hand: [later], score: 0 }],
       activePlayerIndex: 0,
       timeline: [earlier, later],
       deck: [],
@@ -52,10 +53,27 @@ describe('tah hráče', () => {
     expect(returned.selectedSlot).toBeUndefined()
   })
 
+  it('přesune kartu v ruce mezi ostatní karty', () => {
+    const state = {
+      status: 'playing' as const,
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [earlier, sameYear, later], score: 0 }, { id: 'p2', name: 'Hráč 2', hand: [], score: 0 }],
+      activePlayerIndex: 0,
+      timeline: [earlier],
+      deck: [],
+      selectedCardId: later.id,
+      selectedSlot: 0,
+    }
+    const reordered = moveCardInHand(state, later.id, 1)
+
+    expect(reordered.players[0].hand.map((card) => card.id)).toEqual(['earlier', 'later', 'same'])
+    expect(reordered.selectedCardId).toBeUndefined()
+    expect(reordered.selectedSlot).toBeUndefined()
+  })
+
   it('přidá správně umístěnou kartu na časovou osu', () => {
     const state = {
       status: 'playing' as const,
-      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear] }, { id: 'p2', name: 'Hráč 2', hand: [later] }],
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear], score: 0 }, { id: 'p2', name: 'Hráč 2', hand: [later], score: 0 }],
       activePlayerIndex: 0,
       timeline: [earlier, later],
       deck: [],
@@ -65,13 +83,15 @@ describe('tah hráče', () => {
 
     expect(result.status).toBe('won')
     expect(result.timeline.map((card) => card.id)).toEqual(['earlier', 'same', 'later'])
+    expect(result.players[0].score).toBe(1)
+    expect(result.lastTurn?.scoreChange).toBe(1)
   })
 
   it('při špatném tahu vyřadí kartu a dobere náhradní', () => {
     const replacement: HistoricalCard = { id: 'replacement', title: 'Náhradní', year: 250, description: '', category: 'objevy', source: 'Test' }
     const state = {
       status: 'playing' as const,
-      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear] }, { id: 'p2', name: 'Hráč 2', hand: [later] }],
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [sameYear], score: 0 }, { id: 'p2', name: 'Hráč 2', hand: [later], score: 0 }],
       activePlayerIndex: 0,
       timeline: [earlier, later],
       deck: [replacement],
@@ -82,7 +102,9 @@ describe('tah hráče', () => {
     expect(result.status).toBe('result')
     expect(result.timeline).toEqual([earlier, later])
     expect(result.players[0].hand).toEqual([replacement])
+    expect(result.players[0].score).toBe(-1)
     expect(result.deck).toHaveLength(0)
     expect(result.lastTurn?.wasCorrect).toBe(false)
+    expect(result.lastTurn?.scoreChange).toBe(-1)
   })
 })

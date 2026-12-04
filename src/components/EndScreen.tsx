@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { GameState } from '../types/game'
 import { Timeline } from './Timeline'
 
@@ -8,8 +9,10 @@ interface EndScreenProps {
 }
 
 export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
+  const [showTimeline, setShowTimeline] = useState(false)
   const winner = game.players.find((player) => player.id === game.winnerId)
   const hasWinner = game.status === 'won' && winner
+  const standings = [...game.players].sort((first, second) => second.score - first.score || first.name.localeCompare(second.name, 'cs'))
 
   return (
     <main className="end-page">
@@ -23,9 +26,47 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
             : 'Balíček došel a žádnému hráči už nezůstala karta, kterou by mohl správně umístit.'}
         </p>
         {hasWinner && <p className="winner-stat">Na časové ose je nyní <strong>{game.timeline.length}</strong> historických událostí.</p>}
-        <div className="end-timeline">
-          <Timeline cards={game.timeline} showSlots={false} isReadOnly />
-        </div>
+        {showTimeline ? (
+          <div className="end-timeline">
+            <Timeline cards={game.timeline} showSlots={false} isReadOnly />
+            <button type="button" className="secondary-button timeline-back-button" onClick={() => setShowTimeline(false)}>
+              ← Zpět na výsledky
+            </button>
+          </div>
+        ) : (
+          <section className="scoreboard" aria-labelledby="scoreboard-title">
+            <div className="scoreboard-heading">
+              <div>
+                <p className="eyebrow">Finální výsledky</p>
+                <h2 id="scoreboard-title">Skóre hráčů</h2>
+              </div>
+              <span>Správně +1 · chybně −1</span>
+            </div>
+            <table className="score-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Hráč</th>
+                  <th scope="col">Body</th>
+                </tr>
+              </thead>
+              <tbody>
+                {standings.map((player, index) => (
+                  <tr key={player.id} className={player.id === winner?.id ? 'is-winner' : ''}>
+                    <td>{index + 1}.</td>
+                    <th scope="row">{player.name}</th>
+                    <td className={player.score > 0 ? 'is-positive' : player.score < 0 ? 'is-negative' : ''}>
+                      {player.score > 0 ? `+${player.score}` : player.score}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button type="button" className="secondary-button scoreboard-timeline-button" onClick={() => setShowTimeline(true)}>
+              Prohlédnout časovou osu
+            </button>
+          </section>
+        )}
         <div className="end-actions">
           <button type="button" className="primary-button" onClick={onNewGame}>Nová hra</button>
           <button type="button" className="secondary-button" onClick={onMenu}>Hlavní menu</button>

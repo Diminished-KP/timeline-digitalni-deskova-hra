@@ -55,6 +55,7 @@ export function createGame(
     id: `player-${index + 1}`,
     name: playerNames[index]?.trim() || `Hráč ${index + 1}`,
     hand: shuffled.splice(0, CARDS_PER_PLAYER),
+    score: 0,
   }))
 
   return {
@@ -100,6 +101,32 @@ export function returnCardToHand(state: GameState): GameState {
   }
 }
 
+export function moveCardInHand(state: GameState, cardId: string, insertIndex: number): GameState {
+  const activePlayer = state.players[state.activePlayerIndex]
+  if (
+    state.status !== 'playing'
+    || !Number.isInteger(insertIndex)
+    || !activePlayer.hand.some((card) => card.id === cardId)
+  ) return state
+
+  const remainingCards = activePlayer.hand.filter((card) => card.id !== cardId)
+  const destination = Math.max(0, Math.min(insertIndex, remainingCards.length))
+  const movedCard = activePlayer.hand.find((card) => card.id === cardId)
+  if (!movedCard) return state
+
+  const reorderedPlayer: Player = {
+    ...activePlayer,
+    hand: [...remainingCards.slice(0, destination), movedCard, ...remainingCards.slice(destination)],
+  }
+
+  return {
+    ...state,
+    players: state.players.map((player, index) => (index === state.activePlayerIndex ? reorderedPlayer : player)),
+    selectedCardId: undefined,
+    selectedSlot: undefined,
+  }
+}
+
 export function selectSlot(state: GameState, slot: number): GameState {
   if (state.status !== 'playing' || !state.selectedCardId || slot < 0 || slot > state.timeline.length) return state
 
@@ -134,12 +161,14 @@ export function confirmTurn(state: GameState): GameState {
   if (!playedCard) return state
 
   const wasCorrect = isCardCorrectlyPlaced(state.timeline, playedCard, state.selectedSlot)
+  const scoreChange = wasCorrect ? 1 : -1
   const remainingHand = activePlayer.hand.filter((card) => card.id !== playedCard.id)
   const deck = [...state.deck]
   const drawnCard = wasCorrect ? undefined : deck.shift()
   const updatedPlayer: Player = {
     ...activePlayer,
     hand: drawnCard ? [...remainingHand, drawnCard] : remainingHand,
+    score: activePlayer.score + scoreChange,
     eliminated: !wasCorrect && !drawnCard && remainingHand.length === 0,
   }
   const players = state.players.map((player, index) => (index === state.activePlayerIndex ? updatedPlayer : player))
@@ -163,6 +192,7 @@ export function confirmTurn(state: GameState): GameState {
       drawnCard,
       playerName: activePlayer.name,
       placementIndex: state.selectedSlot,
+      scoreChange,
     },
   }
 }
