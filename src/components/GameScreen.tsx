@@ -1,4 +1,4 @@
-import { useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
 import { GameCard } from './GameCard'
@@ -22,6 +22,7 @@ interface DragState {
   hasMoved: boolean
   wasPicked: boolean
   wasPlaced: boolean
+  clickToMove?: boolean
   dropTarget?: DropTarget
 }
 
@@ -110,7 +111,8 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     setDragState(null)
 
     if (!completedDrag.hasMoved) {
-      if (completedDrag.wasPicked && !completedDrag.wasPlaced) onChange(returnCardToHand(game))
+      if (event.pointerType === 'mouse') setDragState({ ...completedDrag, clickToMove: true })
+      else if (completedDrag.wasPicked && !completedDrag.wasPlaced) onChange(returnCardToHand(game))
       return
     }
 
@@ -126,6 +128,43 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     if (dragState?.pointerId !== event.pointerId) return
     setDragState(null)
   }
+
+  useEffect(() => {
+    if (!dragState?.clickToMove) return
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      setDragState((current) => current && ({
+        ...current,
+        x: event.clientX,
+        y: event.clientY,
+        dropTarget: getDropTarget(event.clientX, event.clientY),
+      }))
+    }
+    const place = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      const target = getDropTarget(event.clientX, event.clientY)
+      if (!target) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (target.type === 'slot') onChange(placeCard(game, dragState.card.id, target.slot))
+      else onChange(moveCardInHand(game, dragState.card.id, target.insertIndex))
+      setDragState(null)
+    }
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (!dragState.wasPlaced) onChange(returnCardToHand(game))
+      setDragState(null)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerdown', place, true)
+    window.addEventListener('keydown', cancel)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', place, true)
+      window.removeEventListener('keydown', cancel)
+    }
+  })
 
   const dropTarget = dragState?.dropTarget
 
@@ -179,7 +218,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
                 ? game.selectedSlot !== undefined
                   ? 'Umístění zkontrolujte fajfkou pod kartou, nebo ji přetáhněte zpět do ruky.'
                   : 'Teď kartu přetáhněte do vybrané mezery na časové ose.'
-                : 'Zvedněte kartu z ruky a přetáhněte ji na časovou osu.'}
+                : 'Kartu přetáhněte, nebo ji kliknutím zvedněte a dalším kliknutím položte.'}
             </p>
           </section>
 
