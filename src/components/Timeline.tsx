@@ -45,7 +45,7 @@ export function Timeline({
         {!isReadOnly && <span className="timeline-tip">Přetáhněte kartu do mezery na časové ose.</span>}
       </div>
       <div className="timeline-scroll">
-        <div className="timeline">
+        <div className="timeline" data-timeline>
           {cards.map((card, index) => (
             <div className="timeline-item" key={card.id}>
               {showSlots && (
@@ -65,7 +65,7 @@ export function Timeline({
                   label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
                 />
               )}
-              <GameCard card={card} revealYear className="timeline-card" />
+              <div data-timeline-card><GameCard card={card} revealYear className="timeline-card" /></div>
             </div>
           ))}
           {showSlots && (
@@ -157,7 +157,7 @@ function Placement({
       onClick={onClick}
       aria-label={label}
     >
-      <span>{selected ? 'Sem' : '+'}</span>
+      <span aria-hidden="true" />
     </button>
   )
 }

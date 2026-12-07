@@ -43,6 +43,16 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       if (Number.isInteger(index)) return { type: 'slot', slot: index }
     }
 
+    const timeline = target?.closest<HTMLElement>('[data-timeline]')
+    if (timeline) {
+      const cards = Array.from(timeline.querySelectorAll<HTMLElement>('[data-timeline-card]'))
+      const index = cards.findIndex((card) => {
+        const bounds = card.getBoundingClientRect()
+        return clientX < bounds.left + bounds.width / 2
+      })
+      return { type: 'slot', slot: index === -1 ? cards.length : index }
+    }
+
     if (!target?.closest('[data-hand-bank]')) return undefined
 
     const handCards = Array.from(document.querySelectorAll<HTMLElement>('[data-hand-card-id]'))

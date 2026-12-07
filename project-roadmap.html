@@ -1,0 +1,288 @@
+<section id="timeline-roadmap" aria-labelledby="roadmap-title">
+  <style>
+    #timeline-roadmap {
+      color: var(--foreground);
+      font-family: inherit;
+    }
+    #timeline-roadmap .roadmap-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: calc(var(--font-size-base) * 1);
+      margin-bottom: calc(var(--font-size-base) * 1);
+    }
+    #timeline-roadmap .roadmap-head p { margin: 0; }
+    #timeline-roadmap .roadmap-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--font-size-base) * .5);
+      color: var(--muted-foreground);
+    }
+    #timeline-roadmap .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--font-size-base) * .25);
+    }
+    #timeline-roadmap .key-dot,
+    #timeline-roadmap .phase-dot {
+      display: inline-block;
+      width: .7rem;
+      height: .7rem;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+    #timeline-roadmap .done { background: var(--green); }
+    #timeline-roadmap .next { background: var(--blue); }
+    #timeline-roadmap .future { background: var(--muted-foreground); }
+    #timeline-roadmap .roadmap-track {
+      position: relative;
+      display: grid;
+      gap: calc(var(--font-size-base) * .75);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    #timeline-roadmap .roadmap-track::before {
+      position: absolute;
+      top: .7rem;
+      bottom: .7rem;
+      left: .34rem;
+      width: 2px;
+      background: var(--border);
+      content: '';
+    }
+    #timeline-roadmap .phase-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1rem minmax(0, 1fr) auto;
+      align-items: start;
+      gap: calc(var(--font-size-base) * .75);
+    }
+    #timeline-roadmap .phase-dot { z-index: 1; margin-top: .35rem; }
+    #timeline-roadmap .phase-button {
+      display: grid;
+      grid-template-columns: minmax(6.25rem, .85fr) minmax(0, 2.5fr);
+      gap: calc(var(--font-size-base) * .75);
+      width: 100%;
+      padding: calc(var(--font-size-base) * .45) 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      text-align: left;
+    }
+    #timeline-roadmap .phase-button:hover,
+    #timeline-roadmap .phase-button:focus-visible { color: var(--primary); }
+    #timeline-roadmap .phase-label {
+      display: grid;
+      gap: calc(var(--font-size-base) * .15);
+    }
+    #timeline-roadmap .phase-label strong { font-weight: 500; }
+    #timeline-roadmap .phase-label span,
+    #timeline-roadmap .phase-summary { color: var(--muted-foreground); }
+    #timeline-roadmap .phase-summary { margin: 0; }
+    #timeline-roadmap .phase-tag {
+      margin-top: .25rem;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+    #timeline-roadmap .phase-button[aria-pressed="true"] .phase-label strong { color: var(--primary); }
+    #timeline-roadmap .phase-button[aria-pressed="true"] .phase-summary { color: var(--foreground); }
+    #timeline-roadmap .roadmap-detail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(var(--font-size-base) * 1);
+      margin-top: calc(var(--font-size-base) * 1.25);
+    }
+    #timeline-roadmap .detail-column { min-width: 0; }
+    #timeline-roadmap .detail-column h3 { margin: 0 0 calc(var(--font-size-base) * .35); }
+    #timeline-roadmap .detail-column ul { margin: 0; padding-left: 1.15rem; }
+    #timeline-roadmap .detail-column li + li { margin-top: calc(var(--font-size-base) * .25); }
+    #timeline-roadmap .decision-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--font-size-base) * .5);
+      margin-top: calc(var(--font-size-base) * 1.25);
+      padding-top: calc(var(--font-size-base) * 1);
+      border-top: 1px solid var(--border);
+    }
+    #timeline-roadmap .decision-line strong { font-weight: 500; }
+    #timeline-roadmap .decision-line span { color: var(--muted-foreground); }
+    @media (max-width: 620px) {
+      #timeline-roadmap .roadmap-head { align-items: start; flex-direction: column; }
+      #timeline-roadmap .phase-row { grid-template-columns: 1rem minmax(0, 1fr); }
+      #timeline-roadmap .phase-button { grid-template-columns: 1fr; gap: calc(var(--font-size-base) * .2); }
+      #timeline-roadmap .phase-tag { display: none; }
+      #timeline-roadmap .roadmap-detail { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="roadmap-head">
+    <div>
+      <h2 id="roadmap-title">Vývojová cesta: Timeline</h2>
+      <p class="text-muted">Kliknutím na etapu zobrazíš její konkrétní výstupy, kontrolu a rozdělení práce.</p>
+    </div>
+    <div class="roadmap-key" aria-label="Legenda stavu">
+      <span class="key-item"><i class="key-dot done" aria-hidden="true"></i>hotovo</span>
+      <span class="key-item"><i class="key-dot next" aria-hidden="true"></i>nejbližší</span>
+      <span class="key-item"><i class="key-dot future" aria-hidden="true"></i>později</span>
+    </div>
+  </div>
+
+  <ol class="roadmap-track" aria-label="Etapy vývoje">
+    <li class="phase-row">
+      <i class="phase-dot done" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="0" aria-pressed="false">
+        <span class="phase-label"><strong>0 · Funkční základ</strong><span>2D prototyp</span></span>
+        <span class="phase-summary">Menu, 2–4 hráči, 51 karet, časová osa, tajné datum, vyhodnocení tahu a vítěz.</span>
+      </button>
+      <span class="phase-tag">hotovo</span>
+    </li>
+    <li class="phase-row">
+      <i class="phase-dot next" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="1" aria-pressed="true">
+        <span class="phase-label"><strong>1 · Minimum a použitelnost</strong><span>2D hra k odevzdání</span></span>
+        <span class="phase-summary">Dotáhnout nejdůležitější pravidla, zobrazení skóre, nastavení, čitelnost a testování hráči.</span>
+      </button>
+      <span class="phase-tag">teď</span>
+    </li>
+    <li class="phase-row">
+      <i class="phase-dot future" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="2" aria-pressed="false">
+        <span class="phase-label"><strong>2 · Optimum</strong><span>Vzhled, pohodlí, obsah</span></span>
+        <span class="phase-summary">Ilustrace, dragování, animace, zvuky, kategorie, herní módy, historie karet a ukládání.</span>
+      </button>
+      <span class="phase-tag">po minimu</span>
+    </li>
+    <li class="phase-row">
+      <i class="phase-dot future" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="3" aria-pressed="false">
+        <span class="phase-label"><strong>3 · Hotová 2D verze</strong><span>GitHub Pages</span></span>
+        <span class="phase-summary">Vydání, opravy po hraní, dostupnost na běžném počítači a uzavření školní verze.</span>
+      </button>
+      <span class="phase-tag">milník</span>
+    </li>
+    <li class="phase-row">
+      <i class="phase-dot future" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="4" aria-pressed="false">
+        <span class="phase-label"><strong>4 · 3D vertikální řez</strong><span>Unity experiment</span></span>
+        <span class="phase-summary">Nejdřív jedna malá hratelná scéna: stůl, karta, kamera, kliknutí a správný / špatný tah.</span>
+      </button>
+      <span class="phase-tag">nový projekt</span>
+    </li>
+    <li class="phase-row">
+      <i class="phase-dot future" aria-hidden="true"></i>
+      <button class="phase-button cursor-interaction" type="button" data-phase="5" aria-pressed="false">
+        <span class="phase-label"><strong>5 · 3D hra v Unity</strong><span>Minimum → maximum</span></span>
+        <span class="phase-summary">Přenést data a pravidla, potom knihovna či muzeum, interakce, světla, kamera a mapa.</span>
+      </button>
+      <span class="phase-tag">dlouhodobě</span>
+    </li>
+  </ol>
+
+  <section class="roadmap-detail" aria-live="polite" aria-label="Podrobnosti vybrané etapy">
+    <div class="detail-column">
+      <h3 id="detail-title">1 · Minimum a použitelnost</h3>
+      <ul id="detail-output"></ul>
+    </div>
+    <div class="detail-column">
+      <h3>Kontrola před pokračováním</h3>
+      <ul id="detail-check"></ul>
+    </div>
+    <div class="detail-column">
+      <h3>Rozdělení práce</h3>
+      <ul id="detail-owners"></ul>
+    </div>
+  </section>
+
+  <div class="decision-line" id="decision-line">
+    <strong>Nejbližší rozhodnutí:</strong>
+    <span>Nejdřív dokončit a otestovat 2D minimum; 3D Unity nezačínat před tímto milníkem.</span>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('timeline-roadmap')
+      const phases = [
+        {
+          title: '0 · Funkční základ',
+          output: ['React + TypeScript + Vite', '51 historických karet se zdroji', 'Lokální tahová hra pro 2–4 hráče', 'Připravené testy a nasazení na GitHub Pages'],
+          check: ['Spuštění lokálně', 'Testy herní logiky projdou', 'Produkční sestavení projde'],
+          owners: ['AI: architektura, kód, testy', 'Ty: potvrdit, že pravidla odpovídají Timeline'],
+          decision: 'Základ je hotový. Další práce má směřovat hlavně na vzhled a intuitivnost.'
+        },
+        {
+          title: '1 · Minimum a použitelnost',
+          output: ['Doplnit jasné skóre nebo potvrdit, že skóre = počet karet v ruce', 'Nastavení: zvuk, obtížnost nebo vypnutí časovače pro budoucí verzi', 'Lepší vysvětlení prvního tahu a restart hry', 'Kontrola ovládání myší i na menší obrazovce'],
+          check: ['Dva lidé odehrají hru bez pomoci autora', 'Hráč vždy ví, kdo je na tahu a co má udělat', 'Žádný neplatný tah nejde potvrdit', 'Ty rozhodneš, zda je minimum dostatečné pro odevzdání'],
+          owners: ['AI: úpravy rozhraní, testy, opravy', 'Ty: pozorovat hráče a sepsat 3–5 problémů', 'Silný model: rozhodnutí o pravidlech a integrace; rychlý model: texty a drobné úpravy'],
+          decision: 'Po této etapě vznikne nová podrobná priorita podle skutečných problémů při hraní.'
+        },
+        {
+          title: '2 · Optimum',
+          output: ['Ilustrace a bohatší informace na kartách', 'Dragování, plynulé pokládání a rozšiřování osy', 'Zvukové efekty s vypínačem', 'Kategorie, herní módy, časový limit a obtížnost', 'Ukládání rozehrané hry v prohlížeči', '150–300 ověřených karet a katalog'],
+          check: ['Každá přidaná funkce má jasný přínos pro hráče', 'Obrázky a zvuky mají povolené použití', 'Hra se načítá rychle a stále funguje bez internetu po načtení'],
+          owners: ['AI: komponenty, animace, databáze a automatické testy', 'Ty: výběr stylu, kontrola historie a licence médií', 'Silný model: komplexní herní režimy; rychlý model: doplňování a kontrola dat'],
+          decision: 'Vybrat jen 2–3 funkce s největším efektem; neimplementovat celé optimum najednou.'
+        },
+        {
+          title: '3 · Hotová 2D verze',
+          output: ['Stabilní veřejná adresa na GitHub Pages', 'Finální pravidla, popis projektu a snímky hry', 'Závěrečné hraní na více velikostech obrazovky'],
+          check: ['GitHub Actions nasazení je zelené', 'Odkaz funguje bez tvého počítače', 'Někdo jiný hru otevře a rozehraje'],
+          owners: ['AI: opravy sestavení, kontrolní seznam a dokumentace', 'Ty: provést commit, push a vybrat finální verzi'],
+          decision: '2D verzi uzamknout jako hotovou. Nové nápady zapisovat do seznamu pro 3D verzi.'
+        },
+        {
+          title: '4 · 3D vertikální řez',
+          output: ['Nový Unity projekt vedle 2D hry', 'Jedna malá místnost a herní stůl', 'Jedna 3D karta s kliknutím, odhalením data a animací', 'Databáze karet připravená jako přenositelný JSON'],
+          check: ['Běží plynule na cílovém počítači', 'Hráč umí jedním kliknutím provést stejný tah jako ve 2D', '3D zlepšuje atmosféru, nekomplikuje ovládání'],
+          owners: ['AI: návrh Unity komponent a C# skriptů', 'Ty: nainstalovat Unity, rozhodnout o vizuálním stylu a testovat', 'Silný model: přenos pravidel a technický návrh; rychlý model: jednoduché rekvizity a texty'],
+          decision: 'Teprve po úspěšném řezu rozhodnout, zda má cenu stavět celou 3D hru.'
+        },
+        {
+          title: '5 · 3D hra v Unity',
+          output: ['Kompletní tahová hra v Unity', 'Historická knihovna nebo muzeum', 'Detailní stůl, světla, stíny, kamera a animace karet', 'Volitelně mapa, sólo režim, nekonečný režim a vlastní karty'],
+          check: ['Funkční 3D hra má nejméně stejné minimum jako 2D', 'Velikost sestavení a výkon jsou přijatelné', 'Je vybraný cíl vydání: Windows aplikace nebo malý WebGL prototyp'],
+          owners: ['AI: kód, návrhy systémů, technická kontrola', 'Ty: umělecké rozhodnutí, testování, licence modelů a finální vydání', 'Silný model: herní systémy, chyby a optimalizace; rychlý model: opakované úpravy obsahu'],
+          decision: 'GitHub zůstává pro zdrojový kód; finální 3D hra může mít jiný způsob vydání než GitHub Pages.'
+        }
+      ]
+
+      const title = root.querySelector('#detail-title')
+      const output = root.querySelector('#detail-output')
+      const check = root.querySelector('#detail-check')
+      const owners = root.querySelector('#detail-owners')
+      const decision = root.querySelector('#decision-line span')
+      const buttons = [...root.querySelectorAll('[data-phase]')]
+
+      function fillList(element, items) {
+        element.replaceChildren(...items.map((item) => {
+          const li = document.createElement('li')
+          li.textContent = item
+          return li
+        }))
+      }
+
+      function selectPhase(index, persist = true) {
+        const phase = phases[index]
+        title.textContent = phase.title
+        fillList(output, phase.output)
+        fillList(check, phase.check)
+        fillList(owners, phase.owners)
+        decision.textContent = phase.decision
+        buttons.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.phase) === index)))
+        if (persist && window.openai?.setWidgetState) {
+          window.openai.setWidgetState({ modelContent: { selectedPhase: index }, privateContent: null }).catch(() => {})
+        }
+      }
+
+      buttons.forEach((button) => button.addEventListener('click', () => selectPhase(Number(button.dataset.phase))))
+      const saved = window.openai?.widgetState?.modelContent?.selectedPhase
+      selectPhase(Number.isInteger(saved) && saved >= 0 && saved < phases.length ? saved : 1, false)
+      window.addEventListener('openai:set_globals', (event) => {
+        const selected = event.detail?.globals?.widgetState?.modelContent?.selectedPhase
+        if (Number.isInteger(selected) && selected >= 0 && selected < phases.length) selectPhase(selected, false)
+      })
+    })()
+  </script>
+</section>

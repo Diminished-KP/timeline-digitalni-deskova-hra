@@ -302,6 +302,13 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .timeline-slot.is-selected span { transform: scale(1.22); border: 3px solid #f5bf65; color: #fff; background: #b7512f; box-shadow: 0 0 0 4px rgb(183 81 47 / 15%); }
 .timeline-slot.is-drop-target span { transform: scale(1.22); border: 3px solid #3b786b; color: #fff; background: #3b786b; box-shadow: 0 0 0 5px rgb(59 120 107 / 20%); }
 
+/* Compact insertion points expand only while a card is hovering over them. */
+.timeline-slot { width: 0.6rem; flex: 0 0 auto; padding: 0; margin: 0; overflow: hidden; transition: width 200ms ease; }
+.timeline-slot span { width: 100%; height: 100%; border: 0; border-radius: 0.45rem; background: transparent; }
+.timeline-slot.is-drop-target { width: 10rem; }
+.timeline-slot.is-drop-target span { transform: none; border: 2px dashed #3b786b; background: rgb(59 120 107 / 10%); box-shadow: none; }
+.timeline-slot:focus-visible { width: 2rem; outline: 2px solid #3b786b; outline-offset: -2px; }
+
 .game-card { width: 10rem; min-height: 11.5rem; padding: 0.85rem; border: 1px solid #d7c7a7; border-radius: 0.45rem; color: #213c35; background: #fffaf0; box-shadow: 0 0.3rem 0.7rem rgb(66 44 22 / 13%); text-align: left; }
 .game-card h3 { margin: 0.45rem 0; font-family: Fraunces, Georgia, serif; font-size: 1rem; line-height: 1.12; }
 .game-card p { display: -webkit-box; overflow: hidden; margin: 0; color: #5e6458; font-size: 0.7rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
@@ -397,8 +404,9 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
   .timeline-scroll { margin: 0 -0.9rem; padding: 0.65rem 0.9rem 1rem; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
   .timeline { min-height: 11.5rem; }
   .timeline-card { scroll-snap-align: center; }
-  .timeline-slot { width: 4.5rem; height: 10rem; margin: 0 -0.5rem; }
-  .timeline-slot span { width: 2.6rem; height: 2.6rem; }
+  .timeline-slot { width: 0.6rem; height: 10rem; margin: 0; }
+  .timeline-slot.is-drop-target { width: 8.25rem; }
+  .timeline-slot span { width: 100%; height: 100%; }
   .game-card { width: 8.25rem; min-height: 9.7rem; padding: 0.7rem; }
   .game-card h3 { font-size: 0.92rem; }
   .game-card p { -webkit-line-clamp: 2; }
