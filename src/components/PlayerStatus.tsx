@@ -13,7 +13,7 @@ export function PlayerStatus({ players, activePlayerIndex }: PlayerStatusProps) 
         {players.map((player, index) => (
           <li key={player.id} className={index === activePlayerIndex ? 'is-active' : player.eliminated ? 'is-eliminated' : ''}>
             <span className="player-dot" aria-hidden="true" />
-            <span>{player.name}</span>
+            <span>{index === activePlayerIndex && <span className="active-player-label">Na tahu: </span>}{player.name}</span>
             <strong>{player.eliminated ? 'bez karet' : `${player.hand.length} ${player.hand.length === 1 ? 'karta' : player.hand.length < 5 ? 'karty' : 'karet'}`}</strong>
           </li>
         ))}

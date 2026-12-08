@@ -241,12 +241,15 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .turn-indicator span { color: #ead9b9; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .turn-indicator strong { font-family: Fraunces, Georgia, serif; font-size: 1rem; }
 
-.game-content { display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); min-height: calc(100vh - 4.75rem); }
-.players-panel { padding: 2rem 1.25rem; color: #e5ddc9; background: #264c46; }
-.players-list { display: grid; gap: 0.5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.game-content { min-height: calc(100vh - 4.75rem); }
+.players-panel { padding: 0.5rem clamp(1rem, 2vw, 2rem); color: #e5ddc9; background: #264c46; }
+.players-panel .eyebrow { display: none; }
+.players-list { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0; padding: 0; list-style: none; }
 .players-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem; min-height: 3.1rem; padding: 0.55rem; border: 1px solid transparent; border-radius: 0.5rem; font-size: 0.83rem; }
+.players-list li { flex: 0 0 auto; min-height: 2.3rem; padding: 0.35rem 0.55rem; }
 .players-list li strong { color: #d9c8a8; font-size: 0.7rem; }
 .players-list li.is-active { border-color: #d9a259; color: #fff6e7; background: rgb(255 255 255 / 9%); }
+.active-player-label { color: #ead9b9; font-size: 0.7rem; font-weight: 700; }
 .players-list li.is-eliminated { opacity: 0.48; }
 .player-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #b8c1a2; }
 .is-active .player-dot { background: #f5bf65; box-shadow: 0 0 0 3px rgb(245 191 101 / 18%); }
@@ -256,7 +259,7 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .turn-banner h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
 .turn-step { color: #806f59; font-size: 0.78rem; font-weight: 700; text-align: right; }
 
-.timeline-section { min-width: 0; padding: 0.5rem clamp(1.25rem, 4vw, 3.75rem) 1.3rem; }
+.timeline-section { min-width: 0; padding: 0.5rem clamp(0.75rem, 1.5vw, 1.5rem) 1.3rem; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 0.7rem; }
 .section-heading h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 1.35rem; }
 .timeline-tip { color: #877762; font-size: 0.76rem; }
@@ -314,7 +317,9 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .game-card p { display: -webkit-box; overflow: hidden; margin: 0; color: #5e6458; font-size: 0.7rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .card-category { color: #a25b32; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .card-year { display: block; margin-top: 0.8rem; padding-top: 0.45rem; border-top: 1px solid #dfceb0; color: #b7512f; font-family: Fraunces, Georgia, serif; font-size: 1.15rem; }
-.timeline-card { z-index: 1; }
+.timeline-card { z-index: 1; width: 8.25rem; min-height: 10rem; padding: 0.7rem; }
+.timeline-card h3 { font-size: 0.92rem; }
+.timeline-card p { -webkit-line-clamp: 2; }
 
 .placement-preview { display: grid; z-index: 2; width: 10rem; justify-items: center; gap: 0.55rem; padding: 0.35rem 0; touch-action: none; }
 .placement-preview.is-drop-target { transform: translateY(-0.3rem); }
@@ -362,7 +367,6 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 @media (max-width: 780px) {
   .decorative-card { display: none; }
   .game-header { position: sticky; z-index: 5; top: 0; min-height: 4rem; }
-  .game-content { grid-template-columns: 1fr; }
   .players-panel { order: 0; padding: 0.65rem 1rem; }
   .players-panel .eyebrow { display: none; }
   .players-list { display: flex; gap: 0.4rem; overflow-x: auto; margin: 0; }

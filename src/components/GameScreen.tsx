@@ -180,11 +180,6 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
         </div>
       </header>
 
-      <div className="turn-indicator" aria-live="polite">
-        <span>Na tahu</span>
-        <strong>{activePlayer.name}</strong>
-      </div>
-
       <div className="game-content">
         <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} />
 
