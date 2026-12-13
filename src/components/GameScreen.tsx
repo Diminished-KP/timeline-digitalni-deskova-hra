@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
 import { GameCard } from './GameCard'
@@ -19,10 +19,9 @@ interface DragState {
   startY: number
   x: number
   y: number
-  hasMoved: boolean
+  mode: 'press' | 'drag' | 'carry'
   wasPicked: boolean
   wasPlaced: boolean
-  clickToMove?: boolean
   dropTarget?: DropTarget
 }
 
@@ -30,13 +29,24 @@ type DropTarget = { type: 'slot'; slot: number } | { type: 'hand'; insertIndex: 
 
 const DRAG_THRESHOLD = 8
 
+function movedPastThreshold(drag: DragState, x: number, y: number) {
+  return Math.hypot(x - drag.startX, y - drag.startY) >= DRAG_THRESHOLD
+}
+
 export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) {
   const activePlayer = game.players[game.activePlayerIndex]
   const selectedCard = activePlayer.hand.find((card) => card.id === game.selectedCardId)
   const readyToConfirm = canConfirmTurn(game)
   const [dragState, setDragState] = useState<DragState | null>(null)
+  const gameSurface = useRef<HTMLElement>(null)
+  const activeDrag = useRef<DragState | null>(null)
 
-  const getDropTarget = (clientX: number, clientY: number): DropTarget => {
+  const updateDrag = (drag: DragState | null) => {
+    activeDrag.current = drag
+    setDragState(drag)
+  }
+
+  const getDropTarget = (clientX: number, clientY: number, cardId: string): DropTarget => {
     const target = document.elementFromPoint(clientX, clientY)
     const slot = target?.closest<HTMLElement>('[data-timeline-slot]')
     if (slot) {
@@ -54,10 +64,11 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       return { type: 'slot', slot: index === -1 ? cards.length : index }
     }
 
-    if (!target?.closest('[data-hand-bank]')) return undefined
+    const hand = target?.closest('[data-hand-bank]')
+    if (!hand) return undefined
 
-    const handCards = Array.from(document.querySelectorAll<HTMLElement>('[data-hand-card-id]'))
-      .filter((card) => card.dataset.handCardId !== dragState?.card.id)
+    const handCards = Array.from(hand.querySelectorAll<HTMLElement>('[data-hand-card-id]'))
+      .filter((card) => card.dataset.handCardId !== cardId)
     const insertIndex = handCards.findIndex((card) => {
       const bounds = card.getBoundingClientRect()
       return clientX < bounds.left + bounds.width / 2
@@ -66,110 +77,126 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     return { type: 'hand', insertIndex: insertIndex === -1 ? handCards.length : insertIndex }
   }
 
+  const cancelDrag = () => {
+    const drag = activeDrag.current
+    if (!drag) return
+
+    updateDrag(null)
+    if (!drag.wasPlaced) onChange(returnCardToHand(game))
+  }
+
+  const dropCard = (drag: DragState, target: DropTarget) => {
+    if (!target) {
+      cancelDrag()
+      return
+    }
+
+    updateDrag(null)
+    if (target.type === 'slot') onChange(placeCard(game, drag.card.id, target.slot))
+    else onChange(moveCardInHand(game, drag.card.id, target.insertIndex))
+  }
+
   const startCardDrag = (card: HistoricalCard, event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return
+    const surface = gameSurface.current
+    if (!surface || activeDrag.current || !event.isPrimary || event.button !== 0 || game.status !== 'playing') return
 
     const wasPicked = game.selectedCardId === card.id
     const wasPlaced = wasPicked && game.selectedSlot !== undefined
     if (!wasPicked) onChange(pickCard(game, card.id))
 
     event.preventDefault()
-    event.currentTarget.setPointerCapture(event.pointerId)
-    setDragState({
+    // The hand can move its card elements while previewing a new order.
+    surface.setPointerCapture(event.pointerId)
+    updateDrag({
       card,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       x: event.clientX,
       y: event.clientY,
-      hasMoved: false,
+      mode: 'press',
       wasPicked,
       wasPlaced,
     })
   }
 
   const moveCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!dragState || dragState.pointerId !== event.pointerId) return
+    const drag = activeDrag.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    if (drag.mode === 'press' && !movedPastThreshold(drag, event.clientX, event.clientY)) return
 
-    const hasMoved = dragState.hasMoved
-      || Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY) >= DRAG_THRESHOLD
-
-    setDragState({
-      ...dragState,
+    updateDrag({
+      ...drag,
       x: event.clientX,
       y: event.clientY,
-      hasMoved,
-      dropTarget: getDropTarget(event.clientX, event.clientY),
+      mode: drag.mode === 'carry' ? 'carry' : 'drag',
+      dropTarget: getDropTarget(event.clientX, event.clientY, drag.card.id),
     })
   }
 
   const finishCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!dragState || dragState.pointerId !== event.pointerId) return
+    const drag = activeDrag.current
+    if (!drag || drag.mode === 'carry' || drag.pointerId !== event.pointerId) return
 
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
-    const completedDrag = dragState
-    setDragState(null)
-
-    if (!completedDrag.hasMoved) {
-      if (event.pointerType === 'mouse') setDragState({ ...completedDrag, clickToMove: true })
-      else if (completedDrag.wasPicked && !completedDrag.wasPlaced) onChange(returnCardToHand(game))
+    if (drag.mode === 'drag' || movedPastThreshold(drag, event.clientX, event.clientY)) {
+      dropCard(drag, getDropTarget(event.clientX, event.clientY, drag.card.id))
       return
     }
 
-    const dropTarget = getDropTarget(event.clientX, event.clientY)
-    if (dropTarget?.type === 'slot') {
-      onChange(placeCard(game, completedDrag.card.id, dropTarget.slot))
-    } else if (dropTarget?.type === 'hand') {
-      onChange(moveCardInHand(game, completedDrag.card.id, dropTarget.insertIndex))
+    if (event.pointerType === 'mouse') {
+      updateDrag({ ...drag, mode: 'carry', x: event.clientX, y: event.clientY })
+    } else {
+      updateDrag(null)
+      if (drag.wasPicked && !drag.wasPlaced) onChange(returnCardToHand(game))
     }
   }
 
-  const cancelCardDrag = (event: ReactPointerEvent<HTMLElement>) => {
-    if (dragState?.pointerId !== event.pointerId) return
-    setDragState(null)
+  const placeCarriedCard = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = activeDrag.current
+    if (drag?.mode !== 'carry' || drag.pointerId !== event.pointerId || event.button !== 0) return
+
+    const target = getDropTarget(event.clientX, event.clientY, drag.card.id)
+    if (!target) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dropCard(drag, target)
   }
 
+  const cancelPointerDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    const drag = activeDrag.current
+    if (drag && drag.mode !== 'carry' && drag.pointerId === event.pointerId) cancelDrag()
+  }
+
+  const cancelWindowDrag = useEffectEvent(cancelDrag)
   useEffect(() => {
-    if (!dragState?.clickToMove) return
-
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      setDragState((current) => current && ({
-        ...current,
-        x: event.clientX,
-        y: event.clientY,
-        dropTarget: getDropTarget(event.clientX, event.clientY),
-      }))
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancelWindowDrag()
     }
-    const place = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
-      const target = getDropTarget(event.clientX, event.clientY)
-      if (!target) return
-      event.preventDefault()
-      event.stopPropagation()
-      if (target.type === 'slot') onChange(placeCard(game, dragState.card.id, target.slot))
-      else onChange(moveCardInHand(game, dragState.card.id, target.insertIndex))
-      setDragState(null)
-    }
-    const cancel = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (!dragState.wasPlaced) onChange(returnCardToHand(game))
-      setDragState(null)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerdown', place, true)
-    window.addEventListener('keydown', cancel)
+    const cancelOnBlur = () => cancelWindowDrag()
+    window.addEventListener('keydown', cancelOnEscape)
+    window.addEventListener('blur', cancelOnBlur)
     return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerdown', place, true)
-      window.removeEventListener('keydown', cancel)
+      window.removeEventListener('keydown', cancelOnEscape)
+      window.removeEventListener('blur', cancelOnBlur)
     }
-  })
+  }, [])
 
   const dropTarget = dragState?.dropTarget
 
   return (
-    <main className="game-layout">
+    <main
+      className="game-layout"
+      ref={gameSurface}
+      onPointerDownCapture={placeCarriedCard}
+      onPointerMove={moveCardDrag}
+      onPointerUp={finishCardDrag}
+      onPointerCancel={cancelPointerDrag}
+      onLostPointerCapture={(event) => {
+        if (event.target === event.currentTarget) cancelPointerDrag(event)
+      }}
+    >
       <header className="game-header">
         <button type="button" className="brand brand-button" onClick={onReturnToMenu} aria-label="Zpět do hlavního menu">
           <span className="brand-mark">T</span>
@@ -202,9 +229,6 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             onConfirmPlacement={() => onChange(confirmTurn(game))}
             dropTargetSlot={dropTarget?.type === 'slot' ? dropTarget.slot : undefined}
             onPendingCardPointerDown={(event) => selectedCard && startCardDrag(selectedCard, event)}
-            onPendingCardPointerMove={moveCardDrag}
-            onPendingCardPointerUp={finishCardDrag}
-            onPendingCardPointerCancel={cancelCardDrag}
           />
 
           <section className="drag-instructions" aria-live="polite">
@@ -212,7 +236,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
               {selectedCard
                 ? game.selectedSlot !== undefined
                   ? 'Umístění zkontrolujte fajfkou pod kartou, nebo ji přetáhněte zpět do ruky.'
-                  : 'Teď kartu přetáhněte do vybrané mezery na časové ose.'
+                  : 'Položte kartu do vybrané mezery na časové ose.'
                 : 'Kartu přetáhněte, nebo ji kliknutím zvedněte a dalším kliknutím položte.'}
             </p>
           </section>
@@ -227,9 +251,6 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             isDropTarget={dropTarget?.type === 'hand'}
             disabled={false}
             onCardPointerDown={startCardDrag}
-            onCardPointerMove={moveCardDrag}
-            onCardPointerUp={finishCardDrag}
-            onCardPointerCancel={cancelCardDrag}
           />
         </div>
       </div>

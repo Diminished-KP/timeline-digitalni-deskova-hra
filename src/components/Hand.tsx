@@ -12,9 +12,6 @@ interface HandProps {
   isDropTarget?: boolean
   disabled: boolean
   onCardPointerDown: (card: HistoricalCard, event: Parameters<PointerEventHandler<HTMLButtonElement>>[0]) => void
-  onCardPointerMove: PointerEventHandler<HTMLButtonElement>
-  onCardPointerUp: PointerEventHandler<HTMLButtonElement>
-  onCardPointerCancel: PointerEventHandler<HTMLButtonElement>
 }
 
 export function Hand({
@@ -27,9 +24,6 @@ export function Hand({
   isDropTarget = false,
   disabled,
   onCardPointerDown,
-  onCardPointerMove,
-  onCardPointerUp,
-  onCardPointerCancel,
 }: HandProps) {
   const cardsInHand = cards.filter((card) => card.id !== placedCardId || card.id === draggedCardId)
   const draggedCard = cardsInHand.find((card) => card.id === draggedCardId)
@@ -56,9 +50,6 @@ export function Hand({
               card={card}
               selected={card.id === selectedCardId}
               onPointerDown={disabled ? undefined : (event) => onCardPointerDown(card, event)}
-              onPointerMove={disabled ? undefined : onCardPointerMove}
-              onPointerUp={disabled ? undefined : onCardPointerUp}
-              onPointerCancel={disabled ? undefined : onCardPointerCancel}
               className={`hand-card ${card.id === draggedCardId ? 'is-dragging' : ''}`}
             />
           </div>

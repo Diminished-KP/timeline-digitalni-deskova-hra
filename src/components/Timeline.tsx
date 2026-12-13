@@ -12,9 +12,6 @@ interface TimelineProps {
   onConfirmPlacement?: () => void
   dropTargetSlot?: number
   onPendingCardPointerDown?: PointerEventHandler<HTMLDivElement>
-  onPendingCardPointerMove?: PointerEventHandler<HTMLDivElement>
-  onPendingCardPointerUp?: PointerEventHandler<HTMLDivElement>
-  onPendingCardPointerCancel?: PointerEventHandler<HTMLDivElement>
   showSlots?: boolean
   isReadOnly?: boolean
 }
@@ -29,9 +26,6 @@ export function Timeline({
   onConfirmPlacement,
   dropTargetSlot,
   onPendingCardPointerDown,
-  onPendingCardPointerMove,
-  onPendingCardPointerUp,
-  onPendingCardPointerCancel,
   showSlots = true,
   isReadOnly = false,
 }: TimelineProps) {
@@ -59,9 +53,6 @@ export function Timeline({
                   disabled={!canSelectSlot}
                   onClick={() => onSelectSlot?.(index)}
                   onPointerDown={onPendingCardPointerDown}
-                  onPointerMove={onPendingCardPointerMove}
-                  onPointerUp={onPendingCardPointerUp}
-                  onPointerCancel={onPendingCardPointerCancel}
                   label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
                 />
               )}
@@ -79,9 +70,6 @@ export function Timeline({
               disabled={!canSelectSlot}
               onClick={() => onSelectSlot?.(cards.length)}
               onPointerDown={onPendingCardPointerDown}
-              onPointerMove={onPendingCardPointerMove}
-              onPointerUp={onPendingCardPointerUp}
-              onPointerCancel={onPendingCardPointerCancel}
               label="Za poslední kartu"
             />
           )}
@@ -102,9 +90,6 @@ interface PlacementProps {
   onClick: () => void
   label: string
   onPointerDown?: PointerEventHandler<HTMLDivElement>
-  onPointerMove?: PointerEventHandler<HTMLDivElement>
-  onPointerUp?: PointerEventHandler<HTMLDivElement>
-  onPointerCancel?: PointerEventHandler<HTMLDivElement>
 }
 
 function Placement({
@@ -118,9 +103,6 @@ function Placement({
   onClick,
   label,
   onPointerDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
 }: PlacementProps) {
   if (selected && card) {
     return (
@@ -128,9 +110,6 @@ function Placement({
         className={`placement-preview ${dropTarget ? 'is-drop-target' : ''}`}
         data-timeline-slot={slot}
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
       >
         <GameCard card={card} className="placement-card" />
         {canConfirm && (

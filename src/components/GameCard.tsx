@@ -7,9 +7,6 @@ interface GameCardProps {
   selected?: boolean
   onClick?: () => void
   onPointerDown?: PointerEventHandler<HTMLButtonElement>
-  onPointerMove?: PointerEventHandler<HTMLButtonElement>
-  onPointerUp?: PointerEventHandler<HTMLButtonElement>
-  onPointerCancel?: PointerEventHandler<HTMLButtonElement>
   className?: string
 }
 
@@ -19,9 +16,6 @@ export function GameCard({
   selected = false,
   onClick,
   onPointerDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
   className = '',
 }: GameCardProps) {
   const content = (
@@ -40,9 +34,6 @@ export function GameCard({
         className={`game-card game-card-button ${selected ? 'is-selected' : ''} ${className}`}
         onClick={onClick}
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
         aria-pressed={selected}
       >
         {content}
