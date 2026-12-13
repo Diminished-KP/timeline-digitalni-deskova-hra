@@ -104,6 +104,7 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .hero-card h1 { font-size: clamp(4rem, 13vw, 7.7rem); line-height: 0.82; letter-spacing: -0.09em; }
 .hero-card h1 span { color: #b7512f; }
 .hero-intro { max-width: 27rem; margin: 2rem auto 1.6rem; font-size: 1.07rem; line-height: 1.65; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 .hero-button { min-width: 13rem; font-size: 1.05rem; }
 
 .hero-details {
@@ -136,6 +137,29 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .decorative-card-one { top: 13%; left: max(3%, calc(50% - 34rem)); background: #af5a36; transform: rotate(-14deg); }
 .decorative-card-two { right: max(2%, calc(50% - 35rem)); bottom: 14%; background: #315d55; transform: rotate(13deg); }
 .landing-footer { position: absolute; z-index: 1; bottom: 1.5rem; margin: 0; color: #e8d8b6; font-size: 0.8rem; }
+
+.rules-dialog {
+  width: min(calc(100% - 2rem), 37rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 5px solid #ebdfc6;
+  color: #1d3731;
+  background: #f7f0df;
+  box-shadow: 0 1.5rem 3.5rem rgb(0 0 0 / 32%);
+  line-height: 1.5;
+}
+.rules-dialog::backdrop { background: rgb(17 31 29 / 66%); }
+.rules-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.rules-dialog h2,
+.rules-dialog h3 { margin: 0; font-family: Fraunces, Georgia, serif; }
+.rules-dialog h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.1; }
+.rules-dialog h3 { font-size: 1.15rem; }
+.rules-dialog section { margin-top: 1.15rem; }
+.rules-dialog p,
+.rules-dialog ul { margin: 0.4rem 0 0; }
+.rules-dialog ul { padding-inline-start: 1.25rem; }
+.rules-dialog li + li { margin-top: 0.35rem; }
 
 /* Výběr počtu hráčů a konec hry */
 .setup-card,

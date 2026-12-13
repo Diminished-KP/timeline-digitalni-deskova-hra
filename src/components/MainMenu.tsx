@@ -1,15 +1,25 @@
+import { useRef } from 'react'
+import { CARDS_PER_PLAYER } from '../logic/game'
+
 interface MainMenuProps {
   onNewGame: () => void
 }
 
 export function MainMenu({ onNewGame }: MainMenuProps) {
+  const rulesDialog = useRef<HTMLDialogElement>(null)
+
   return (
     <main className="landing-page">
       <section className="hero-card">
         <p className="eyebrow">Historická karetní hra</p>
         <h1>Time<span>line</span></h1>
         <p className="hero-intro">Vložte události na správné místo v dějinách. Hrajte společně u jednoho zařízení.</p>
-        <button type="button" className="primary-button hero-button" onClick={onNewGame}>Nová hra</button>
+        <div className="hero-actions">
+          <button type="button" className="primary-button hero-button" onClick={onNewGame}>Nová hra</button>
+          <button type="button" className="secondary-button hero-button" aria-haspopup="dialog" onClick={() => rulesDialog.current?.showModal()}>
+            Pravidla hry
+          </button>
+        </div>
         <div className="hero-details" aria-label="Informace o hře">
           <span>2–4 hráči</span>
           <span>asi 15 minut</span>
@@ -19,6 +29,36 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
       <div className="decorative-card decorative-card-one" aria-hidden="true"><b>1450</b><span>Knihtisk</span></div>
       <div className="decorative-card decorative-card-two" aria-hidden="true"><b>1969</b><span>Měsíc</span></div>
       <p className="landing-footer">Každá karta skrývá rok. Rozhodnou vaše znalosti a dobrý odhad.</p>
+
+      <dialog ref={rulesDialog} className="rules-dialog" aria-labelledby="rules-title">
+        <header className="rules-header">
+          <h2 id="rules-title">Pravidla hry</h2>
+          <form method="dialog">
+            <button type="submit" className="secondary-button">Zavřít</button>
+          </form>
+        </header>
+
+        <section>
+          <h3>Jak se hraje</h3>
+          <p>Hrají 2–4 hráči u jednoho zařízení. Každý dostane {CARDS_PER_PLAYER} karty se skrytým rokem. Na časové ose už leží jedna karta s odkrytým rokem.</p>
+          <p>Hráči se střídají. Ve svém tahu přetáhněte jednu kartu z ruky na časovou osu tak, aby události šly od nejstarší po nejnovější. Umístění potvrďte fajfkou pod kartou.</p>
+        </section>
+
+        <section>
+          <h3>Jak se počítají body</h3>
+          <p>Každý začíná s 0 body.</p>
+          <ul>
+            <li><strong>Správně (+1 bod).</strong> Karta zůstane na časové ose a odkryje se její rok.</li>
+            <li><strong>Chybně (−1 bod).</strong> Karta se vyřadí. Pokud jsou v balíčku ještě karty, doberete si náhradní.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>Kdy hra končí</h3>
+          <p>Vyhrává hráč, který jako první správně umístí poslední kartu ze své ruky, bez ohledu na skóre.</p>
+          <p>Po vyčerpání balíčku se hraje dál s kartami v ruce. Kdo svou poslední kartu umístí chybně a nemůže si dobrat náhradní, vypadává. Pokud takto vypadnou všichni, hra končí bez vítěze.</p>
+        </section>
+      </dialog>
     </main>
   )
 }
