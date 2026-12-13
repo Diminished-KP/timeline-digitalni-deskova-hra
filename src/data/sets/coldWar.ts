@@ -108,7 +108,7 @@ export const coldWarCards = [
     ['cssr-constitution', 1960, 'politika', 'Ústava Československé socialistické republiky', 'Nová ústava mění název státu a zakotvuje vedoucí úlohu komunistické strany.'],
     ['two-thousand-words', 1968, 'kultura', 'Zveřejnění manifestu Dva tisíce slov', 'Text Ludvíka Vaculíka vyzývá občany, aby se aktivně podíleli na probíhajících reformách.'],
     ['czechoslovak-federation', 1969, 'politika', 'Vznik československé federace', 'Ústavní zákon nabývá účinnosti a stát se mění ve federaci dvou republik.'],
-    ['charter-77', 1977, 'společnost', 'Zveřejnění Charty 77', 'Občanská iniciativa vyzývá československé úřady k dodržování závazků v oblasti lidských práv.'],
+    ['charter-77', 1977, 'společnost', 'Zveřejnění prohlášení československých disidentů', 'Občanská iniciativa vyzývá československé úřady k dodržování závazků v oblasti lidských práv.'],
   ]),
   ...cardsFrom('ÚSTR – chronologie roku 1989', 'https://www.ustrcr.cz/uvod/listopad-1989/chronologie/', [
     ['palach-week', 1989, 'společnost', 'Palachův týden', 'Série lednových demonstrací v Praze se stává výrazným protestem proti režimu.'],

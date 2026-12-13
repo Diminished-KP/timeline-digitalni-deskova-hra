@@ -22,6 +22,21 @@ describe('sady karet', () => {
     expect(cardSets.find(({ id }) => id === 'all')?.cards).toBe(allCards)
   })
 
+  it('neprozrazuje rok v názvu ani v popisu karty', () => {
+    const modelNames = /\b(?:Altair 8800|IBM System\/360|Intel (?:1103|4004)|Model 350|Xerox 9700)\b/g
+    const yearLikeText = /\b\d{3,}\b|\b(?:rok|roku|roce|léta)\s+\d+\b|\b\d+\s+(?:př\.\s*)?n\.\s*l\.|['’]\d{2}\b/iu
+
+    const spoilers = allCards.filter(({ title, description, year }) => {
+      const answer = new RegExp(`\\b${Math.abs(year)}\\b`)
+      const shortYear = new RegExp(`\\b${String(Math.abs(year) % 100).padStart(2, '0')}\\b`)
+      return shortYear.test(title) || [title, description].some((text) =>
+        answer.test(text) || yearLikeText.test(text.replace(modelNames, '')),
+      )
+    })
+
+    expect(spoilers.map(({ id, title, description }) => ({ id, title, description }))).toEqual([])
+  })
+
   it.each(initialSets)('sada $id přidává 100 nových karet a obsahuje původní karty', ({ id, example, minYear, maxYear }) => {
     const set = cardSets.find((set) => set.id === id)!
     const newCards = set.cards.filter((card) => !originalIds.has(card.id))

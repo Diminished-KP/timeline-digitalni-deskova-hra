@@ -31,3 +31,5 @@ Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, 
 ## Přidávání sad
 
 Nové karty patří do samostatného souboru v `src/data/sets/`. Sadu zaregistrujte v `src/data/cardSets.ts` a přiřaďte jí případné starší karty podle jejich existujících ID. Jedna původní karta může být ve více sadách a možnost **Všechny karty** ji přesto zahrne jen jednou.
+
+Letopočet patří pouze do pole `year`. V názvu ani popisu neuvádějte ani zkrácený letopočet. Pokud je součástí ustáleného názvu události, pojmenujte kartu jinak.

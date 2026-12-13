@@ -27,8 +27,8 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
           <span>{allCards.length} historických událostí</span>
         </div>
       </section>
-      <div className="decorative-card decorative-card-one" aria-hidden="true"><b>1450</b><span>Knihtisk</span></div>
-      <div className="decorative-card decorative-card-two" aria-hidden="true"><b>1969</b><span>Měsíc</span></div>
+      <div className="decorative-card decorative-card-one" aria-hidden="true"><b>?</b><span>Knihtisk</span></div>
+      <div className="decorative-card decorative-card-two" aria-hidden="true"><b>?</b><span>Měsíc</span></div>
       <p className="landing-footer">Každá karta skrývá rok. Rozhodnou vaše znalosti a dobrý odhad.</p>
 
       <dialog ref={rulesDialog} className="rules-dialog" aria-labelledby="rules-title">
