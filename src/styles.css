@@ -14,7 +14,8 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 
 button { font: inherit; }
 
-button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
+button:focus-visible,
+.game-card[tabindex]:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 
 .eyebrow {
   margin: 0 0 0.35rem;
@@ -160,6 +161,27 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .rules-dialog ul { margin: 0.4rem 0 0; }
 .rules-dialog ul { padding-inline-start: 1.25rem; }
 .rules-dialog li + li { margin-top: 0.35rem; }
+
+.card-details-dialog {
+  width: min(calc(100% - 2rem), 32rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1.2rem, 5vw, 2.4rem);
+  border: 1px solid #d7c7a7;
+  border-top: 5px solid #b7512f;
+  border-radius: 0.75rem;
+  color: #213c35;
+  background: #fffaf0;
+  box-shadow: 0 1.5rem 3.5rem rgb(0 0 0 / 32%);
+  overflow-wrap: anywhere;
+}
+.card-details-dialog[open] { animation: enter 200ms ease-out; }
+.card-details-dialog::backdrop { background: rgb(17 31 29 / 66%); }
+.card-details-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.card-details-header .eyebrow { margin: 0; }
+.card-details-header button { padding: 0.45rem 0.75rem; }
+.card-details-dialog h2 { margin: 0.85rem 0; font-family: Fraunces, Georgia, serif; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.12; }
+.card-details-description { margin: 0; color: #4a554b; font-size: 1.05rem; line-height: 1.65; }
 
 /* Výběr počtu hráčů a konec hry */
 .setup-card,

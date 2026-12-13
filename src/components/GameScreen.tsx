@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
+import { CardDetailsDialog } from './CardDetailsDialog'
 import { GameCard } from './GameCard'
 import { Hand } from './Hand'
 import { PlayerStatus } from './PlayerStatus'
@@ -38,8 +39,14 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
   const selectedCard = activePlayer.hand.find((card) => card.id === game.selectedCardId)
   const readyToConfirm = canConfirmTurn(game)
   const [dragState, setDragState] = useState<DragState | null>(null)
+  const [detailCard, setDetailCard] = useState<HistoricalCard | null>(null)
   const gameSurface = useRef<HTMLElement>(null)
   const activeDrag = useRef<DragState | null>(null)
+
+  const inspectCard = (card: HistoricalCard) => {
+    const drag = activeDrag.current
+    if (game.status === 'playing' && (!drag || drag.mode === 'carry')) setDetailCard(card)
+  }
 
   const updateDrag = (drag: DragState | null) => {
     activeDrag.current = drag
@@ -169,7 +176,9 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     if (drag && drag.mode !== 'carry' && drag.pointerId === event.pointerId) cancelDrag()
   }
 
-  const cancelWindowDrag = useEffectEvent(cancelDrag)
+  const cancelWindowDrag = useEffectEvent(() => {
+    if (!detailCard) cancelDrag()
+  })
   useEffect(() => {
     const cancelOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') cancelWindowDrag()
@@ -190,7 +199,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       className="game-layout"
       ref={gameSurface}
       onPointerDownCapture={placeCarriedCard}
-      onPointerMove={moveCardDrag}
+      onPointerMove={detailCard ? undefined : moveCardDrag}
       onPointerUp={finishCardDrag}
       onPointerCancel={cancelPointerDrag}
       onLostPointerCapture={(event) => {
@@ -229,6 +238,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             onConfirmPlacement={() => onChange(confirmTurn(game))}
             dropTargetSlot={dropTarget?.type === 'slot' ? dropTarget.slot : undefined}
             onPendingCardPointerDown={(event) => selectedCard && startCardDrag(selectedCard, event)}
+            onInspectCard={inspectCard}
           />
 
           <section className="drag-instructions" aria-live="polite">
@@ -251,6 +261,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             isDropTarget={dropTarget?.type === 'hand'}
             disabled={false}
             onCardPointerDown={startCardDrag}
+            onInspectCard={inspectCard}
           />
         </div>
       </div>
@@ -260,6 +271,8 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
           <GameCard card={dragState.card} className="drag-ghost-card" />
         </div>
       )}
+
+      <CardDetailsDialog card={detailCard} onClose={() => setDetailCard(null)} />
 
       {game.status === 'result' && game.lastTurn && (
         <div className="modal-backdrop" role="presentation">

@@ -42,7 +42,12 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
         <section>
           <h3>Jak se hraje</h3>
           <p>Hrají 2–4 hráči u jednoho zařízení. Před rozdáním vyberte období, téma nebo všechny karty. Každý dostane {CARDS_PER_PLAYER} karty se skrytým rokem. Na časové ose už leží jedna karta s odkrytým rokem.</p>
-          <p>Hráči se střídají. Ve svém tahu přetáhněte jednu kartu z ruky na časovou osu tak, aby události šly od nejstarší po nejnovější. Umístění potvrďte fajfkou pod kartou.</p>
+          <p>Hráči se střídají. Kartu přetáhněte z ruky na časovou osu nebo ji zvedněte levým kliknutím a dalším kliknutím ji položte. Události řaďte od nejstarší po nejnovější a umístění potvrďte fajfkou pod kartou.</p>
+        </section>
+
+        <section>
+          <h3>Podrobnosti o kartě</h3>
+          <p>Pravým tlačítkem myši klikněte na kartu v ruce nebo na časové ose. Karta se zvětší a zobrazí celý popis bez letopočtu. Na klávesnici přejděte na kartu klávesou Tab a stiskněte Shift + F10. Náhled zavřete tlačítkem Zavřít nebo klávesou Esc.</p>
         </section>
 
         <section>

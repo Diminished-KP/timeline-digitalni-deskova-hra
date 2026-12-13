@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { GameState } from '../types/game'
+import type { GameState, HistoricalCard } from '../types/game'
+import { CardDetailsDialog } from './CardDetailsDialog'
 import { Timeline } from './Timeline'
 
 interface EndScreenProps {
@@ -10,6 +11,7 @@ interface EndScreenProps {
 
 export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
   const [showTimeline, setShowTimeline] = useState(false)
+  const [detailCard, setDetailCard] = useState<HistoricalCard | null>(null)
   const winner = game.players.find((player) => player.id === game.winnerId)
   const hasWinner = game.status === 'won' && winner
   const standings = [...game.players].sort((first, second) => second.score - first.score || first.name.localeCompare(second.name, 'cs'))
@@ -28,7 +30,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
         {hasWinner && <p className="winner-stat">Na časové ose je nyní <strong>{game.timeline.length}</strong> historických událostí.</p>}
         {showTimeline ? (
           <div className="end-timeline">
-            <Timeline cards={game.timeline} showSlots={false} isReadOnly />
+            <Timeline cards={game.timeline} showSlots={false} isReadOnly onInspectCard={setDetailCard} />
             <button type="button" className="secondary-button timeline-back-button" onClick={() => setShowTimeline(false)}>
               ← Zpět na výsledky
             </button>
@@ -72,6 +74,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
           <button type="button" className="secondary-button" onClick={onMenu}>Hlavní menu</button>
         </div>
       </section>
+      <CardDetailsDialog card={detailCard} onClose={() => setDetailCard(null)} />
     </main>
   )
 }

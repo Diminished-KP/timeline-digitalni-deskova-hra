@@ -12,6 +12,7 @@ interface TimelineProps {
   onConfirmPlacement?: () => void
   dropTargetSlot?: number
   onPendingCardPointerDown?: PointerEventHandler<HTMLDivElement>
+  onInspectCard: (card: HistoricalCard) => void
   showSlots?: boolean
   isReadOnly?: boolean
 }
@@ -26,6 +27,7 @@ export function Timeline({
   onConfirmPlacement,
   dropTargetSlot,
   onPendingCardPointerDown,
+  onInspectCard,
   showSlots = true,
   isReadOnly = false,
 }: TimelineProps) {
@@ -53,10 +55,13 @@ export function Timeline({
                   disabled={!canSelectSlot}
                   onClick={() => onSelectSlot?.(index)}
                   onPointerDown={onPendingCardPointerDown}
+                  onInspectCard={onInspectCard}
                   label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
                 />
               )}
-              <div data-timeline-card><GameCard card={card} revealYear className="timeline-card" /></div>
+              <div data-timeline-card>
+                <GameCard card={card} revealYear onInspect={onInspectCard} className="timeline-card" />
+              </div>
             </div>
           ))}
           {showSlots && (
@@ -70,6 +75,7 @@ export function Timeline({
               disabled={!canSelectSlot}
               onClick={() => onSelectSlot?.(cards.length)}
               onPointerDown={onPendingCardPointerDown}
+              onInspectCard={onInspectCard}
               label="Za poslední kartu"
             />
           )}
@@ -90,6 +96,7 @@ interface PlacementProps {
   onClick: () => void
   label: string
   onPointerDown?: PointerEventHandler<HTMLDivElement>
+  onInspectCard: (card: HistoricalCard) => void
 }
 
 function Placement({
@@ -103,6 +110,7 @@ function Placement({
   onClick,
   label,
   onPointerDown,
+  onInspectCard,
 }: PlacementProps) {
   if (selected && card) {
     return (
@@ -111,7 +119,7 @@ function Placement({
         data-timeline-slot={slot}
         onPointerDown={onPointerDown}
       >
-        <GameCard card={card} className="placement-card" />
+        <GameCard card={card} onInspect={onInspectCard} className="placement-card" />
         {canConfirm && (
           <button
             type="button"
