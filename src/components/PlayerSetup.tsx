@@ -1,13 +1,17 @@
 import { useState } from 'react'
+import { cardSets } from '../data/cardSets'
+import type { HistoricalCard } from '../types/game'
 
 interface PlayerSetupProps {
-  onStart: (playerCount: number, playerNames: string[]) => void
+  onStart: (playerCount: number, playerNames: string[], cards: readonly HistoricalCard[]) => void
   onBack: () => void
 }
 
 export function PlayerSetup({ onStart, onBack }: PlayerSetupProps) {
   const [playerCount, setPlayerCount] = useState(2)
   const [playerNames, setPlayerNames] = useState(['', '', '', ''])
+  const [selectedSetId, setSelectedSetId] = useState(cardSets[0].id)
+  const selectedSet = cardSets.find((set) => set.id === selectedSetId) ?? cardSets[0]
 
   const changePlayerCount = (count: number) => {
     setPlayerCount(count)
@@ -55,7 +59,21 @@ export function PlayerSetup({ onStart, onBack }: PlayerSetupProps) {
             </label>
           ))}
         </fieldset>
-        <button type="button" className="primary-button setup-start" onClick={() => onStart(playerCount, playerNames)}>Rozdat karty</button>
+        <div className="card-set-picker">
+          <label htmlFor="card-set">Období nebo téma</label>
+          <select
+            id="card-set"
+            value={selectedSet.id}
+            aria-describedby="card-set-count"
+            onChange={(event) => setSelectedSetId(event.target.value)}
+          >
+            {cardSets.map((set) => (
+              <option key={set.id} value={set.id}>{set.years ? `${set.name} (${set.years})` : set.name}</option>
+            ))}
+          </select>
+          <p id="card-set-count" aria-live="polite">{selectedSet.cards.length} karet v sadě</p>
+        </div>
+        <button type="button" className="primary-button setup-start" onClick={() => onStart(playerCount, playerNames, selectedSet.cards)}>Rozdat karty</button>
       </section>
     </main>
   )

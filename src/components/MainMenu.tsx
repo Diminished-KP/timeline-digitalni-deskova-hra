@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { allCards } from '../data/cardSets'
 import { CARDS_PER_PLAYER } from '../logic/game'
 
 interface MainMenuProps {
@@ -23,7 +24,7 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
         <div className="hero-details" aria-label="Informace o hře">
           <span>2–4 hráči</span>
           <span>asi 15 minut</span>
-          <span>50 historických událostí</span>
+          <span>{allCards.length} historických událostí</span>
         </div>
       </section>
       <div className="decorative-card decorative-card-one" aria-hidden="true"><b>1450</b><span>Knihtisk</span></div>
@@ -40,7 +41,7 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
 
         <section>
           <h3>Jak se hraje</h3>
-          <p>Hrají 2–4 hráči u jednoho zařízení. Každý dostane {CARDS_PER_PLAYER} karty se skrytým rokem. Na časové ose už leží jedna karta s odkrytým rokem.</p>
+          <p>Hrají 2–4 hráči u jednoho zařízení. Před rozdáním vyberte období, téma nebo všechny karty. Každý dostane {CARDS_PER_PLAYER} karty se skrytým rokem. Na časové ose už leží jedna karta s odkrytým rokem.</p>
           <p>Hráči se střídají. Ve svém tahu přetáhněte jednu kartu z ruky na časovou osu tak, aby události šly od nejstarší po nejnovější. Umístění potvrďte fajfkou pod kartou.</p>
         </section>
 

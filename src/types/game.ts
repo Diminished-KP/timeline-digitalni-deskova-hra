@@ -7,6 +7,7 @@ export interface HistoricalCard {
   description: string
   category: Category
   source: string
+  sourceUrl?: string
 }
 
 export interface Player {

@@ -22,7 +22,12 @@ Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, 
 
 ## Pravidla prototypu
 
+- Před rozdáním karet lze vybrat sadu podle období nebo tématu, případně hrát se všemi kartami.
 - Každý hráč začíná se čtyřmi kartami.
 - Správně umístěná karta zůstává na časové ose; hráč s prázdnou rukou po správném tahu vyhrává.
 - Za špatně umístěnou kartu se dobírá náhradní, je-li ještě v balíčku.
 - Karty uvádějí pouze rok. Události se stejným rokem proto lze řadit v libovolném pořadí vedle sebe.
+
+## Přidávání sad
+
+Nové karty patří do samostatného souboru v `src/data/sets/`. Sadu zaregistrujte v `src/data/cardSets.ts` a přiřaďte jí případné starší karty podle jejich existujících ID. Jedna původní karta může být ve více sadách a možnost **Všechny karty** ji přesto zahrne jen jednou.

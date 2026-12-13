@@ -271,7 +271,13 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
               Událost <strong>{game.lastTurn.card.title}</strong> patří do roku <strong>{formatResultYear(game.lastTurn.card.year)}</strong>.
             </p>
             <p className="result-description">{game.lastTurn.card.description}</p>
-            {game.lastTurn.card.source && <p className="source-note">Zdroj: {game.lastTurn.card.source}</p>}
+            {game.lastTurn.card.source && (
+              <p className="source-note">
+                Zdroj: {game.lastTurn.card.sourceUrl
+                  ? <a href={game.lastTurn.card.sourceUrl} target="_blank" rel="noreferrer">{game.lastTurn.card.source}</a>
+                  : game.lastTurn.card.source}
+              </p>
+            )}
             <p className={`score-change ${game.lastTurn.scoreChange > 0 ? 'is-positive' : 'is-negative'}`}>
               {game.lastTurn.scoreChange > 0 ? '+1 bod' : '−1 bod'}
             </p>

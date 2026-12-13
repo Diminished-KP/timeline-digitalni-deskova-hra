@@ -4,7 +4,7 @@ import { GameScreen } from './components/GameScreen'
 import { MainMenu } from './components/MainMenu'
 import { PlayerSetup } from './components/PlayerSetup'
 import { createGame } from './logic/game'
-import type { GameState } from './types/game'
+import type { GameState, HistoricalCard } from './types/game'
 
 type Screen = 'menu' | 'setup' | 'game'
 
@@ -12,8 +12,8 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('menu')
   const [game, setGame] = useState<GameState | null>(null)
 
-  const startGame = (playerCount: number, playerNames: string[]) => {
-    setGame(createGame(playerCount, undefined, undefined, playerNames))
+  const startGame = (playerCount: number, playerNames: string[], cards: readonly HistoricalCard[]) => {
+    setGame(createGame(playerCount, cards, undefined, playerNames))
     setScreen('game')
   }
 

@@ -202,6 +202,20 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .player-names label { display: grid; grid-template-columns: minmax(4.5rem, 0.4fr) 1fr; align-items: center; gap: 0.75rem; color: #37524a; font-size: 0.88rem; font-weight: 700; }
 .player-names input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbbfa5; border-radius: 0.45rem; color: #1d3731; background: #fffdf6; font: inherit; }
 .player-names input:focus { border-color: #b7512f; outline: 2px solid rgb(183 81 47 / 18%); outline-offset: 1px; }
+.card-set-picker { display: grid; gap: 0.45rem; margin-bottom: 1.5rem; }
+.card-set-picker label { color: #37524a; font-family: Fraunces, Georgia, serif; font-size: 1.15rem; font-weight: 700; }
+.card-set-picker select {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #a99570;
+  border-radius: 0.45rem;
+  color: #1d3731;
+  background: #fffdf6;
+  font: inherit;
+}
+.card-set-picker select:focus-visible { outline: 2px solid #b7512f; outline-offset: 2px; }
+.card-set-picker p { margin: 0; color: #685942; font-size: 0.82rem; }
 .setup-start { width: 100%; font-size: 1.05rem; }
 
 .end-card { text-align: center; }
@@ -381,7 +395,8 @@ button:focus-visible { outline: 3px solid #d08d3e; outline-offset: 3px; }
 .is-wrong .result-icon { background: #b7512f; }
 .result-dialog > p { line-height: 1.55; }
 .result-description { color: #62685b; font-size: 0.9rem; }
-.source-note { color: #8a785f; font-size: 0.72rem; font-style: italic; }
+.source-note { color: #695640; font-size: 0.72rem; font-style: italic; }
+.source-note a { color: inherit; }
 .draw-note { padding: 0.7rem; color: #68482c; background: #f1e2c7; font-size: 0.82rem; }
 .score-change { margin: 0.9rem 0; font-size: 1.05rem; }
 .result-dialog .primary-button { min-width: 11rem; margin-top: 0.7rem; }

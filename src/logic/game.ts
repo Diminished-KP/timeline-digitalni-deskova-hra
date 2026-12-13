@@ -33,7 +33,7 @@ export function possiblePlacementIndexes(timeline: readonly HistoricalCard[], ca
 
 export function createGame(
   playerCount: number,
-  cards = historicalCards,
+  cards: readonly HistoricalCard[] = historicalCards,
   random = Math.random,
   playerNames: readonly string[] = [],
 ): GameState {
