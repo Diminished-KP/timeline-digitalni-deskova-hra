@@ -29,7 +29,7 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
       </section>
       <div className="decorative-card decorative-card-one" aria-hidden="true"><b>?</b><span>Knihtisk</span></div>
       <div className="decorative-card decorative-card-two" aria-hidden="true"><b>?</b><span>Měsíc</span></div>
-      <p className="landing-footer">Každá karta skrývá rok. Rozhodnou vaše znalosti a dobrý odhad.</p>
+      <p className="landing-footer">Každá karta skrývá datum. Rozhodnou vaše znalosti a dobrý odhad.</p>
 
       <dialog ref={rulesDialog} className="rules-dialog" aria-labelledby="rules-title">
         <header className="rules-header">
@@ -41,20 +41,21 @@ export function MainMenu({ onNewGame }: MainMenuProps) {
 
         <section>
           <h3>Jak se hraje</h3>
-          <p>Hrají 2–4 hráči u jednoho zařízení. Před rozdáním vyberte období, téma nebo všechny karty. Každý dostane {CARDS_PER_PLAYER} karty se skrytým rokem. Na časové ose už leží jedna karta s odkrytým rokem.</p>
+          <p>Hrají 2–4 hráči u jednoho zařízení. Před rozdáním vyberte období, téma nebo všechny karty. Každý dostane {CARDS_PER_PLAYER} karty se skrytým datem. Na časové ose už leží jedna karta s odkrytým datem.</p>
           <p>Hráči se střídají. Kartu přetáhněte z ruky na časovou osu nebo ji zvedněte levým kliknutím a dalším kliknutím ji položte. Události řaďte od nejstarší po nejnovější a umístění potvrďte fajfkou pod kartou.</p>
+          <p>V sadě Druhá světová válka rozhoduje den, měsíc i rok. U vícedenní události se počítá její začátek, pokud karta neurčuje jiný okamžik. V ostatních sadách i ve volbě Všechny karty rozhoduje jen rok. Při shodném datu lze karty řadit v libovolném pořadí.</p>
         </section>
 
         <section>
           <h3>Podrobnosti o kartě</h3>
-          <p>Pravým tlačítkem myši klikněte na kartu v ruce nebo na časové ose. Karta se zvětší a zobrazí celý popis bez letopočtu. Na klávesnici přejděte na kartu klávesou Tab a stiskněte Shift + F10. Náhled zavřete tlačítkem Zavřít nebo klávesou Esc.</p>
+          <p>Pravým tlačítkem myši klikněte na kartu v ruce nebo na časové ose. Karta se zvětší a zobrazí celý popis bez data. Na klávesnici přejděte na kartu klávesou Tab a stiskněte Shift + F10. Náhled zavřete tlačítkem Zavřít nebo klávesou Esc.</p>
         </section>
 
         <section>
           <h3>Jak se počítají body</h3>
           <p>Každý začíná s 0 body.</p>
           <ul>
-            <li><strong>Správně (+1 bod).</strong> Karta zůstane na časové ose a odkryje se její rok.</li>
+            <li><strong>Správně (+1 bod).</strong> Karta zůstane na časové ose a odkryje se její datum.</li>
             <li><strong>Chybně (−1 bod).</strong> Karta se vyřadí. Pokud jsou v balíčku ještě karty, doberete si náhradní.</li>
           </ul>
         </section>

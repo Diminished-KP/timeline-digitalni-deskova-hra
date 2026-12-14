@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
+import { formatCardDate } from '../logic/cardDate'
 import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
 import { CardDetailsDialog } from './CardDetailsDialog'
 import { GameCard } from './GameCard'
@@ -230,6 +231,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
 
           <Timeline
             cards={game.timeline}
+            datePrecision={game.datePrecision}
             selectedSlot={game.selectedSlot}
             canSelectSlot={Boolean(game.selectedCardId)}
             onSelectSlot={(slot) => onChange(selectSlot(game, slot))}
@@ -281,7 +283,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             <p className="eyebrow">{game.lastTurn.playerName}</p>
             <h2 id="result-title">{game.lastTurn.wasCorrect ? 'Správně zařazeno!' : 'Tentokrát to nevyšlo.'}</h2>
             <p>
-              Událost <strong>{game.lastTurn.card.title}</strong> patří do roku <strong>{formatResultYear(game.lastTurn.card.year)}</strong>.
+              Událost <strong>{game.lastTurn.card.title}</strong> {game.datePrecision === 'day' ? 'má datum' : 'patří do roku'} <strong>{formatCardDate(game.lastTurn.card, game.datePrecision)}</strong>.
             </p>
             <p className="result-description">{game.lastTurn.card.description}</p>
             {game.lastTurn.card.source && (
@@ -307,8 +309,4 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       )}
     </main>
   )
-}
-
-function formatResultYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} př. n. l.` : String(year)
 }

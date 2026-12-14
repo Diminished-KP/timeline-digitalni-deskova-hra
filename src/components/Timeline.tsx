@@ -1,9 +1,10 @@
 import type { PointerEventHandler } from 'react'
-import type { HistoricalCard } from '../types/game'
+import type { DatePrecision, HistoricalCard } from '../types/game'
 import { GameCard } from './GameCard'
 
 interface TimelineProps {
   cards: HistoricalCard[]
+  datePrecision?: DatePrecision
   selectedSlot?: number
   canSelectSlot?: boolean
   onSelectSlot?: (slot: number) => void
@@ -19,6 +20,7 @@ interface TimelineProps {
 
 export function Timeline({
   cards,
+  datePrecision = 'year',
   selectedSlot,
   canSelectSlot = false,
   onSelectSlot,
@@ -60,7 +62,7 @@ export function Timeline({
                 />
               )}
               <div data-timeline-card>
-                <GameCard card={card} revealYear onInspect={onInspectCard} className="timeline-card" />
+                <GameCard card={card} revealDate={datePrecision} onInspect={onInspectCard} className="timeline-card" />
               </div>
             </div>
           ))}

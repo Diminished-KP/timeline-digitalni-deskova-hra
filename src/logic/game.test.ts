@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { HistoricalCard } from '../types/game'
+import type { GameState, HistoricalCard } from '../types/game'
+import { formatCardDate } from './cardDate'
 import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, moveCardInHand, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
 
 const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda', source: 'Test' }
@@ -18,9 +19,37 @@ describe('vyhodnocení umístění', () => {
     const second: HistoricalCard = { ...sameYear, id: 'second' }
     expect(possiblePlacementIndexes([first, second], sameYear)).toEqual([0, 1, 2])
   })
+
+  it('řadí podle měsíců a dní a připouští shodná data', () => {
+    const june = { ...earlier, year: 1945, date: { month: 6, day: 30 } }
+    const august = { ...sameYear, year: 1945, date: { month: 8, day: 6 } }
+    const laterInAugust = { ...later, year: 1945, date: { month: 8, day: 9 } }
+
+    expect(possiblePlacementIndexes([june, laterInAugust], august, 'day')).toEqual([1])
+    expect(possiblePlacementIndexes([june, august, laterInAugust], august, 'day')).toEqual([1, 2])
+    expect(possiblePlacementIndexes([june, laterInAugust], august)).toEqual([0, 1, 2])
+    expect(formatCardDate(august, 'day')).toBe('6. 8. 1945')
+    expect(formatCardDate(august)).toBe('1945')
+  })
 })
 
 describe('tah hráče', () => {
+  it('vyhodnotí stejné umístění jinak při řazení podle roku a podle dne', () => {
+    const timelineCard = { ...earlier, year: 1945, date: { month: 8, day: 6 } }
+    const playedCard = { ...sameYear, year: 1945, date: { month: 8, day: 9 } }
+    const state: GameState = {
+      status: 'playing',
+      players: [{ id: 'p1', name: 'Hráč 1', hand: [playedCard], score: 0 }],
+      activePlayerIndex: 0,
+      timeline: [timelineCard],
+      deck: [],
+    }
+    const placed = placeCard(state, playedCard.id, 0)
+
+    expect(confirmTurn({ ...placed, datePrecision: 'day' }).lastTurn?.wasCorrect).toBe(false)
+    expect(confirmTurn({ ...placed, datePrecision: 'year' }).lastTurn?.wasCorrect).toBe(true)
+  })
+
   it('neumožní potvrdit tah bez karty a místa', () => {
     const state = createGame(2, [earlier, sameYear, later, ...Array.from({ length: 10 }, (_, index) => ({ ...later, id: `c${index}`, year: 400 + index }))], () => 0)
     expect(canConfirmTurn(state)).toBe(false)

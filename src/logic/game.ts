@@ -1,5 +1,6 @@
 import { historicalCards } from '../data/historicalCards'
-import type { GameState, HistoricalCard, Player } from '../types/game'
+import type { DatePrecision, GameState, HistoricalCard, Player } from '../types/game'
+import { cardDateKey } from './cardDate'
 
 export const CARDS_PER_PLAYER = 4
 
@@ -14,20 +15,30 @@ export function shuffleCards<T>(cards: readonly T[], random = Math.random): T[] 
   return shuffled
 }
 
-export function isCardCorrectlyPlaced(timeline: readonly HistoricalCard[], card: HistoricalCard, index: number): boolean {
+export function isCardCorrectlyPlaced(
+  timeline: readonly HistoricalCard[],
+  card: HistoricalCard,
+  index: number,
+  precision: DatePrecision = 'year',
+): boolean {
   if (index < 0 || index > timeline.length) return false
 
   const before = timeline[index - 1]
   const after = timeline[index]
-  const isAfterEarlierCard = !before || before.year <= card.year
-  const isBeforeLaterCard = !after || card.year <= after.year
+  const date = cardDateKey(card, precision)
+  const isAfterEarlierCard = !before || cardDateKey(before, precision) <= date
+  const isBeforeLaterCard = !after || date <= cardDateKey(after, precision)
 
   return isAfterEarlierCard && isBeforeLaterCard
 }
 
-export function possiblePlacementIndexes(timeline: readonly HistoricalCard[], card: HistoricalCard): number[] {
+export function possiblePlacementIndexes(
+  timeline: readonly HistoricalCard[],
+  card: HistoricalCard,
+  precision: DatePrecision = 'year',
+): number[] {
   return Array.from({ length: timeline.length + 1 }, (_, index) => index).filter((index) =>
-    isCardCorrectlyPlaced(timeline, card, index),
+    isCardCorrectlyPlaced(timeline, card, index, precision),
   )
 }
 
@@ -36,6 +47,7 @@ export function createGame(
   cards: readonly HistoricalCard[] = historicalCards,
   random = Math.random,
   playerNames: readonly string[] = [],
+  datePrecision: DatePrecision = 'year',
 ): GameState {
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) {
     throw new Error('Počet hráčů musí být od 2 do 4.')
@@ -44,6 +56,9 @@ export function createGame(
   const requiredCards = 1 + playerCount * CARDS_PER_PLAYER
   if (cards.length < requiredCards) {
     throw new Error('Databáze nemá dostatek karet pro zahájení hry.')
+  }
+  if (datePrecision === 'day' && cards.some((card) => !card.date)) {
+    throw new Error('Každá karta v této sadě musí mít den a měsíc.')
   }
 
   const shuffled = shuffleCards(cards, random)
@@ -60,6 +75,7 @@ export function createGame(
 
   return {
     status: 'playing',
+    datePrecision,
     players,
     activePlayerIndex: 0,
     timeline: [starter],
@@ -160,7 +176,7 @@ export function confirmTurn(state: GameState): GameState {
   const playedCard = activePlayer.hand.find((card) => card.id === state.selectedCardId)
   if (!playedCard) return state
 
-  const wasCorrect = isCardCorrectlyPlaced(state.timeline, playedCard, state.selectedSlot)
+  const wasCorrect = isCardCorrectlyPlaced(state.timeline, playedCard, state.selectedSlot, state.datePrecision)
   const scoreChange = wasCorrect ? 1 : -1
   const remainingHand = activePlayer.hand.filter((card) => card.id !== playedCard.id)
   const deck = [...state.deck]

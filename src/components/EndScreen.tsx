@@ -30,7 +30,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
         {hasWinner && <p className="winner-stat">Na časové ose je nyní <strong>{game.timeline.length}</strong> historických událostí.</p>}
         {showTimeline ? (
           <div className="end-timeline">
-            <Timeline cards={game.timeline} showSlots={false} isReadOnly onInspectCard={setDetailCard} />
+            <Timeline cards={game.timeline} datePrecision={game.datePrecision} showSlots={false} isReadOnly onInspectCard={setDetailCard} />
             <button type="button" className="secondary-button timeline-back-button" onClick={() => setShowTimeline(false)}>
               ← Zpět na výsledky
             </button>

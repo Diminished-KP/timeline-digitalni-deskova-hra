@@ -25,12 +25,13 @@ describe('sady karet', () => {
   it('neprozrazuje rok v názvu ani v popisu karty', () => {
     const modelNames = /\b(?:Altair 8800|IBM System\/360|Intel (?:1103|4004)|Model 350|Xerox 9700)\b/g
     const yearLikeText = /\b\d{3,}\b|\b(?:rok|roku|roce|léta)\s+\d+\b|\b\d+\s+(?:př\.\s*)?n\.\s*l\.|['’]\d{2}\b/iu
+    const dayAndMonth = /\b\d{1,2}\.\s*(?:\d{1,2}\.|ledna\b|února\b|března\b|dubna\b|května\b|června\b|července\b|srpna\b|září\b|října\b|listopadu\b|prosince\b)/iu
 
-    const spoilers = allCards.filter(({ title, description, year }) => {
+    const spoilers = allCards.filter(({ title, description, year, date }) => {
       const answer = new RegExp(`\\b${Math.abs(year)}\\b`)
       const shortYear = new RegExp(`\\b${String(Math.abs(year) % 100).padStart(2, '0')}\\b`)
       return shortYear.test(title) || [title, description].some((text) =>
-        answer.test(text) || yearLikeText.test(text.replace(modelNames, '')),
+        answer.test(text) || yearLikeText.test(text.replace(modelNames, '')) || Boolean(date && dayAndMonth.test(text)),
       )
     })
 
@@ -49,10 +50,25 @@ describe('sady karet', () => {
     }
   })
 
-  it.each(cardSets)('hra pro čtyři hráče rozdá jen karty ze sady $id', ({ cards }) => {
-    const game = createGame(4, cards, () => 0)
+  it('používá úplná a platná data pouze v sadě Druhá světová válka', () => {
+    expect(cardSets.filter(({ datePrecision }) => datePrecision === 'day').map(({ id }) => id)).toEqual(['wwii'])
+    const wwii = cardSets.find(({ id }) => id === 'wwii')!
+
+    for (const { id, year, date } of wwii.cards) {
+      expect(date, id).toBeDefined()
+      if (!date) continue
+
+      const { month, day } = date
+      const calendarDate = new Date(Date.UTC(year, month - 1, day))
+      expect([calendarDate.getUTCFullYear(), calendarDate.getUTCMonth() + 1, calendarDate.getUTCDate()], id).toEqual([year, month, day])
+    }
+  })
+
+  it.each(cardSets)('hra pro čtyři hráče použije karty a přesnost sady $id', ({ cards, datePrecision }) => {
+    const game = createGame(4, cards, () => 0, [], datePrecision)
     const dealtCards = [...game.timeline, ...game.players.flatMap(({ hand }) => hand), ...game.deck]
 
     expect(dealtCards.map(({ id }) => id).sort()).toEqual(cards.map(({ id }) => id).sort())
+    expect(game.datePrecision).toBe(datePrecision ?? 'year')
   })
 })

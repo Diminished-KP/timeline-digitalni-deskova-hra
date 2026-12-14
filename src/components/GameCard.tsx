@@ -1,9 +1,10 @@
 import type { KeyboardEvent, PointerEventHandler, SyntheticEvent } from 'react'
-import type { HistoricalCard } from '../types/game'
+import { formatCardDate } from '../logic/cardDate'
+import type { DatePrecision, HistoricalCard } from '../types/game'
 
 interface GameCardProps {
   card: HistoricalCard
-  revealYear?: boolean
+  revealDate?: DatePrecision
   selected?: boolean
   onClick?: () => void
   onPointerDown?: PointerEventHandler<HTMLButtonElement>
@@ -13,7 +14,7 @@ interface GameCardProps {
 
 export function GameCard({
   card,
-  revealYear = false,
+  revealDate,
   selected = false,
   onClick,
   onPointerDown,
@@ -39,7 +40,7 @@ export function GameCard({
       <span className="card-category">{card.category}</span>
       <h3>{card.title}</h3>
       <p>{card.description}</p>
-      {revealYear && <strong className="card-year">{formatYear(card.year)}</strong>}
+      {revealDate && <strong className="card-year">{formatCardDate(card, revealDate)}</strong>}
     </>
   )
 
@@ -63,8 +64,4 @@ export function GameCard({
       {content}
     </article>
   )
-}
-
-export function formatYear(year: number): string {
-  return year < 0 ? `${Math.abs(year)} př. n. l.` : String(year)
 }

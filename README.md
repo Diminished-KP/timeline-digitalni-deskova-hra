@@ -1,6 +1,6 @@
 # Timeline — digitální desková hra
 
-Lokální prototyp historické karetní hry pro 2–4 hráče u jednoho zařízení. Hráči řadí události na časovou osu, aniž by před vyhodnocením znali rok dané karty.
+Lokální prototyp historické karetní hry pro 2–4 hráče u jednoho zařízení. Hráči řadí události na časovou osu, aniž by před vyhodnocením znali datum dané karty.
 
 ## Spuštění
 
@@ -26,10 +26,11 @@ Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, 
 - Každý hráč začíná se čtyřmi kartami.
 - Správně umístěná karta zůstává na časové ose; hráč s prázdnou rukou po správném tahu vyhrává.
 - Za špatně umístěnou kartu se dobírá náhradní, je-li ještě v balíčku.
-- Karty uvádějí pouze rok. Události se stejným rokem proto lze řadit v libovolném pořadí vedle sebe.
+- V sadě Druhá světová válka se karty řadí podle dne, měsíce a roku. U vícedenních událostí se počítá začátek, pokud karta neurčuje jiný okamžik.
+- Ve volbě **Všechny karty** a v ostatních sadách se karty řadí podle roku. Karty se shodným datem v dané sadě lze řadit v libovolném pořadí.
 
 ## Přidávání sad
 
 Nové karty patří do samostatného souboru v `src/data/sets/`. Sadu zaregistrujte v `src/data/cardSets.ts` a přiřaďte jí případné starší karty podle jejich existujících ID. Jedna původní karta může být ve více sadách a možnost **Všechny karty** ji přesto zahrne jen jednou.
 
-Letopočet patří pouze do pole `year`. V názvu ani popisu neuvádějte ani zkrácený letopočet. Pokud je součástí ustáleného názvu události, pojmenujte kartu jinak.
+Datum zapisujte do datových polí, případně do trojice `[rok, měsíc, den]` v souboru sady. V názvu ani popisu neuvádějte datum ani zkrácený letopočet. Pokud je součástí ustáleného názvu události, pojmenujte kartu jinak.

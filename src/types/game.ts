@@ -1,9 +1,12 @@
 export type Category = 'věda' | 'politika' | 'války' | 'kultura' | 'objevy' | 'společnost' | 'technologie'
 
+export type DatePrecision = 'year' | 'day'
+
 export interface HistoricalCard {
   id: string
   title: string
   year: number
+  date?: { month: number; day: number }
   description: string
   category: Category
   source: string
@@ -31,6 +34,7 @@ export interface TurnResult {
 
 export interface GameState {
   status: GameStatus
+  datePrecision?: DatePrecision
   players: Player[]
   activePlayerIndex: number
   timeline: HistoricalCard[]

@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { cardSets } from '../data/cardSets'
-import type { HistoricalCard } from '../types/game'
+import { cardSets, type CardSet } from '../data/cardSets'
 
 interface PlayerSetupProps {
-  onStart: (playerCount: number, playerNames: string[], cards: readonly HistoricalCard[]) => void
+  onStart: (playerCount: number, playerNames: string[], set: CardSet) => void
   onBack: () => void
 }
 
@@ -71,9 +70,11 @@ export function PlayerSetup({ onStart, onBack }: PlayerSetupProps) {
               <option key={set.id} value={set.id}>{set.years ? `${set.name} (${set.years})` : set.name}</option>
             ))}
           </select>
-          <p id="card-set-count" aria-live="polite">{selectedSet.cards.length} karet v sadě</p>
+          <p id="card-set-count" aria-live="polite">
+            {selectedSet.cards.length} karet · {selectedSet.datePrecision === 'day' ? 'řazení podle celého data' : 'řazení podle roku'}
+          </p>
         </div>
-        <button type="button" className="primary-button setup-start" onClick={() => onStart(playerCount, playerNames, selectedSet.cards)}>Rozdat karty</button>
+        <button type="button" className="primary-button setup-start" onClick={() => onStart(playerCount, playerNames, selectedSet)}>Rozdat karty</button>
       </section>
     </main>
   )

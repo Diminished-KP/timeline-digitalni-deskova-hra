@@ -1,14 +1,15 @@
-import type { HistoricalCard } from '../types/game'
+import type { DatePrecision, HistoricalCard } from '../types/game'
 import { historicalCards } from './historicalCards'
 import { coldWarCards } from './sets/coldWar'
 import { inventionCards } from './sets/inventions'
 import { nineteenthCenturyCards } from './sets/nineteenthCentury'
 import { secondWorldWarCards } from './sets/secondWorldWar'
 
-interface CardSet {
+export interface CardSet {
   id: string
   name: string
   years?: string
+  datePrecision?: DatePrecision
   cards: readonly HistoricalCard[]
 }
 
@@ -26,6 +27,7 @@ const themedSets: readonly ThemedCardSet[] = [
     id: 'wwii',
     name: 'Druhá světová válka',
     years: '1939–1945',
+    datePrecision: 'day',
     originalCards: originalCardsById('world-war-two', 'pearl-harbor', 'd-day', 'un', 'eniac'),
     newCards: secondWorldWarCards,
   },

@@ -1,7 +1,14 @@
 import type { Category, HistoricalCard } from '../../types/game'
 
-type CardEntry = [id: string, year: number, category: Category, title: string, description: string]
+type CardDate = number | [year: number, month: number, day: number]
+type CardEntry = [id: string, when: CardDate, category: Category, title: string, description: string]
 
 export function cardsFrom(source: string, sourceUrl: string, entries: readonly CardEntry[]): HistoricalCard[] {
-  return entries.map(([id, year, category, title, description]) => ({ id, year, category, title, description, source, sourceUrl }))
+  return entries.map(([id, when, category, title, description]) => {
+    const card = { id, category, title, description, source, sourceUrl }
+    if (typeof when === 'number') return { ...card, year: when }
+
+    const [year, month, day] = when
+    return { ...card, year, date: { month, day } }
+  })
 }
