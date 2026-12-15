@@ -20,6 +20,8 @@ npm run build
 
 Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, takže sestavená aplikace používá relativní cesty a může fungovat i v podadresáři GitHub Pages.
 
+Obrázek knihovny a 3D kód se sestavují do `dist`. Three.js vykresluje stůl v prohlížeči přes WebGL 2. Na zařízeních bez WebGL 2 se zobrazí stejná herní plocha na stole vykresleném pomocí CSS.
+
 ## Pravidla prototypu
 
 - Před rozdáním karet lze vybrat sadu podle období nebo tématu, případně hrát se všemi kartami.

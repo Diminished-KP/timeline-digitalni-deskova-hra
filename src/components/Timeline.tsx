@@ -15,7 +15,6 @@ interface TimelineProps {
   onPendingCardPointerDown?: PointerEventHandler<HTMLDivElement>
   onInspectCard: (card: HistoricalCard) => void
   showSlots?: boolean
-  isReadOnly?: boolean
 }
 
 export function Timeline({
@@ -31,16 +30,11 @@ export function Timeline({
   onPendingCardPointerDown,
   onInspectCard,
   showSlots = true,
-  isReadOnly = false,
 }: TimelineProps) {
   return (
     <section className="timeline-section" aria-label="Časová osa">
       <div className="section-heading">
-        <div>
-          <p className="eyebrow">{isReadOnly ? 'Výsledek hry' : 'Herní plocha'}</p>
-          <h2>Časová osa</h2>
-        </div>
-        {!isReadOnly && <span className="timeline-tip">Přetáhněte kartu do mezery na časové ose.</span>}
+        <h2>Časová osa</h2>
       </div>
       <div className="timeline-scroll">
         <div className="timeline" data-timeline>

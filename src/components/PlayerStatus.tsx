@@ -8,7 +8,6 @@ interface PlayerStatusProps {
 export function PlayerStatus({ players, activePlayerIndex }: PlayerStatusProps) {
   return (
     <aside className="players-panel" aria-label="Stav hráčů">
-      <p className="eyebrow">Hráči</p>
       <ul className="players-list">
         {players.map((player, index) => (
           <li key={player.id} className={index === activePlayerIndex ? 'is-active' : player.eliminated ? 'is-eliminated' : ''}>

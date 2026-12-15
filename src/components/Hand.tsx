@@ -41,9 +41,7 @@ export function Hand({
   return (
     <section className={`hand-section ${isDropTarget ? 'is-drop-target' : ''}`} data-hand-bank aria-label={`Ruka hráče ${playerName}`}>
       <div className="hand-copy">
-        <p className="eyebrow">{playerName} na tahu</p>
-        <h2>Přetáhněte kartu</h2>
-        <p>Podržte kartu a pusťte ji na časové ose. V ruce ji můžete vložit mezi jiné karty, nebo sem vrátit.</p>
+        <h2>Karty v ruce</h2>
       </div>
       <div className="hand-cards">
         {orderedCards.map((card) => (

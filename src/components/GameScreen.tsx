@@ -1,10 +1,12 @@
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { formatCardDate } from '../logic/cardDate'
 import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
 import { CardDetailsDialog } from './CardDetailsDialog'
 import { GameCard } from './GameCard'
 import { Hand } from './Hand'
+import { LibraryTable } from './LibraryTable'
+import { animateOpeningDeal } from './openingDeal'
 import { PlayerStatus } from './PlayerStatus'
 import { Timeline } from './Timeline'
 
@@ -42,7 +44,16 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
   const [dragState, setDragState] = useState<DragState | null>(null)
   const [detailCard, setDetailCard] = useState<HistoricalCard | null>(null)
   const gameSurface = useRef<HTMLElement>(null)
+  const deckStack = useRef<HTMLSpanElement>(null)
+  const dealLayer = useRef<HTMLDivElement>(null)
   const activeDrag = useRef<DragState | null>(null)
+
+  useLayoutEffect(() => {
+    if (gameSurface.current && deckStack.current && dealLayer.current) {
+      window.scrollTo(0, 0)
+      return animateOpeningDeal(gameSurface.current, deckStack.current, dealLayer.current)
+    }
+  }, [])
 
   const inspectCard = (card: HistoricalCard) => {
     const drag = activeDrag.current
@@ -212,21 +223,21 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
           <span className="brand-mark">T</span>
           <span>Timeline</span>
         </button>
-        <div className="deck-counter" aria-label={`V balíčku zbývá ${game.deck.length} karet`}>
-          <span aria-hidden="true">▧</span> Balíček: <strong>{game.deck.length}</strong>
-        </div>
+        <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} />
       </header>
 
       <div className="game-content">
-        <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} />
-
         <div className="board-column">
-          <section className="turn-banner" aria-live="polite">
-            <div>
+          <LibraryTable />
+          <section className="turn-banner">
+            <div aria-live="polite">
               <p className="eyebrow">Právě hraje</p>
               <h1>{activePlayer.name}</h1>
             </div>
-            <span className="turn-step">1. karta &nbsp;→&nbsp; 2. místo &nbsp;→&nbsp; 3. potvrdit</span>
+            <div className="deck-counter" aria-label={`V balíčku zbývá ${game.deck.length} karet`}>
+              <span ref={deckStack} className={`table-card-back deck-stack ${game.deck.length === 0 ? 'is-empty' : ''}`} aria-hidden="true" />
+              <span>Balíček <strong>{game.deck.length}</strong></span>
+            </div>
           </section>
 
           <Timeline
@@ -267,6 +278,8 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
           />
         </div>
       </div>
+
+      <div className="deal-animation" ref={dealLayer} aria-hidden="true" />
 
       {dragState && (
         <div className="drag-card-ghost" style={{ left: dragState.x, top: dragState.y }} aria-hidden="true">
