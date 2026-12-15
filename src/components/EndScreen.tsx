@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { CardDetailsDialog } from './CardDetailsDialog'
+import { formatScore } from '../logic/game'
 import { Timeline } from './Timeline'
 
 interface EndScreenProps {
@@ -42,7 +43,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
                 <p className="eyebrow">Finální výsledky</p>
                 <h2 id="scoreboard-title">Skóre hráčů</h2>
               </div>
-              <span>Správně +1 · chybně −1</span>
+              <span>Správně +1 · s nápovědou +0,5 · chybně −1</span>
             </div>
             <table className="score-table">
               <thead>
@@ -58,7 +59,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
                     <td>{index + 1}.</td>
                     <th scope="row">{player.name}</th>
                     <td className={player.score > 0 ? 'is-positive' : player.score < 0 ? 'is-negative' : ''}>
-                      {player.score > 0 ? `+${player.score}` : player.score}
+                      {formatScore(player.score, true)}
                     </td>
                   </tr>
                 ))}

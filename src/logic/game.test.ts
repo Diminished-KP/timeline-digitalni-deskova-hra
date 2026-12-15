@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, HistoricalCard } from '../types/game'
 import { formatCardDate } from './cardDate'
-import { canConfirmTurn, confirmTurn, createGame, isCardCorrectlyPlaced, moveCardInHand, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
+import { canConfirmTurn, confirmTurn, continueToNextTurn, createGame, isCardCorrectlyPlaced, moveCardInHand, openCardHint, pickCard, placeCard, possiblePlacementIndexes, returnCardToHand, selectCard, selectSlot } from './game'
 
 const earlier: HistoricalCard = { id: 'earlier', title: 'Dříve', year: 100, description: '', category: 'věda', source: 'Test' }
 const sameYear: HistoricalCard = { id: 'same', title: 'Stejný rok', year: 200, description: '', category: 'věda', source: 'Test' }
@@ -34,6 +34,57 @@ describe('vyhodnocení umístění', () => {
 })
 
 describe('tah hráče', () => {
+  const hintedCard = { ...sameYear, context: 'Souvislost pro hádání.' }
+  const placedCard = { ...earlier, context: 'Kontext již odhalené události.' }
+  const otherCard = { ...later, context: 'Nápověda pro dalšího hráče.' }
+  const hintGame: GameState = {
+    status: 'playing',
+    players: [
+      { id: 'p1', name: 'Hráč 1', hand: [hintedCard, { ...later, id: 'extra' }], score: 0 },
+      { id: 'p2', name: 'Hráč 2', hand: [otherCard], score: 0 },
+    ],
+    activePlayerIndex: 0,
+    timeline: [placedCard],
+    deck: [],
+  }
+
+  it('za správně zařazenou kartu s nápovědou přidá půl bodu také po přesunutí karty v ruce', () => {
+    const hinted = openCardHint(hintGame, hintedCard.id)
+    expect(openCardHint(hinted, hintedCard.id)).toBe(hinted)
+    const moved = moveCardInHand(hinted, hintedCard.id, 1)
+    const result = confirmTurn(placeCard(moved, hintedCard.id, 1))
+    expect(result.lastTurn?.scoreChange).toBe(0.5)
+    expect(result.players[0].score).toBe(0.5)
+    expect(result.hintedCardIds).toEqual([])
+    expect(continueToNextTurn(result).activePlayerIndex).toBe(1)
+  })
+
+  it('nápověda má dopad jen na danou kartu a uchová se přes tah jiného hráče', () => {
+    const hinted = openCardHint(hintGame, hintedCard.id)
+    const first = confirmTurn(placeCard(hinted, 'extra', 1))
+    expect(first.lastTurn?.scoreChange).toBe(1)
+    const next = continueToNextTurn(first)
+    const missed = confirmTurn(placeCard(next, otherCard.id, 0))
+    const back = continueToNextTurn(missed)
+    const last = confirmTurn(placeCard(back, hintedCard.id, 1))
+    expect(last.status).toBe('won')
+    expect(last.lastTurn?.scoreChange).toBe(0.5)
+    expect(last.players[0].score).toBe(1.5)
+  })
+
+  it('nezapočítá prohlížení časové osy ani karty jiného hráče', () => {
+    expect(openCardHint(hintGame, placedCard.id)).toBe(hintGame)
+    expect(openCardHint(hintGame, otherCard.id)).toBe(hintGame)
+    expect(confirmTurn(placeCard(hintGame, hintedCard.id, 1)).lastTurn?.scoreChange).toBe(1)
+  })
+
+  it('za chybné umístění s otevřenou nápovědou stále odečte bod', () => {
+    const state = openCardHint(hintGame, hintedCard.id)
+    const result = confirmTurn(placeCard(state, hintedCard.id, 0))
+    expect(result.lastTurn?.scoreChange).toBe(-1)
+    expect(result.players[0].score).toBe(-1)
+  })
+
   it('vyhodnotí stejné umístění jinak při řazení podle roku a podle dne', () => {
     const timelineCard = { ...earlier, year: 1945, date: { month: 8, day: 6 } }
     const playedCard = { ...sameYear, year: 1945, date: { month: 8, day: 9 } }

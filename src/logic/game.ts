@@ -3,6 +3,14 @@ import type { DatePrecision, GameState, HistoricalCard, Player } from '../types/
 import { cardDateKey } from './cardDate'
 
 export const CARDS_PER_PLAYER = 4
+export const HINTED_CARD_POINTS = 0.5
+
+const scoreFormat = new Intl.NumberFormat('cs-CZ')
+
+export function formatScore(score: number, signed = false): string {
+  const sign = score < 0 ? '−' : signed && score > 0 ? '+' : ''
+  return sign + scoreFormat.format(Math.abs(score))
+}
 
 export function shuffleCards<T>(cards: readonly T[], random = Math.random): T[] {
   const shuffled = [...cards]
@@ -107,6 +115,14 @@ export function pickCard(state: GameState, cardId: string): GameState {
   }
 }
 
+export function openCardHint(state: GameState, cardId: string): GameState {
+  const activePlayer = state.players[state.activePlayerIndex]
+  const hinted = state.hintedCardIds ?? []
+  if (state.status !== 'playing' || hinted.includes(cardId)
+    || !activePlayer.hand.some((card) => card.id === cardId)) return state
+  return { ...state, hintedCardIds: [...hinted, cardId] }
+}
+
 export function returnCardToHand(state: GameState): GameState {
   if (state.status !== 'playing' || !state.selectedCardId) return state
 
@@ -177,7 +193,8 @@ export function confirmTurn(state: GameState): GameState {
   if (!playedCard) return state
 
   const wasCorrect = isCardCorrectlyPlaced(state.timeline, playedCard, state.selectedSlot, state.datePrecision)
-  const scoreChange = wasCorrect ? 1 : -1
+  const usedHint = state.hintedCardIds?.includes(playedCard.id)
+  const scoreChange = wasCorrect ? (usedHint ? HINTED_CARD_POINTS : 1) : -1
   const remainingHand = activePlayer.hand.filter((card) => card.id !== playedCard.id)
   const deck = [...state.deck]
   const drawnCard = wasCorrect ? undefined : deck.shift()
@@ -201,6 +218,7 @@ export function confirmTurn(state: GameState): GameState {
     deck,
     selectedCardId: undefined,
     selectedSlot: undefined,
+    hintedCardIds: state.hintedCardIds?.filter((id) => id !== playedCard.id),
     winnerId: hasWinner ? updatedPlayer.id : undefined,
     lastTurn: {
       card: playedCard,

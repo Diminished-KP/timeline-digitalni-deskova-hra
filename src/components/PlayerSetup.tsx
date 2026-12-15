@@ -1,15 +1,21 @@
 import { useState } from 'react'
 import type { CardSet } from '../data/cardSets'
+import { cardsForDifficulty, difficultyLabels } from '../data/difficulty'
+import { CARDS_PER_PLAYER } from '../logic/game'
+import type { Difficulty } from '../types/game'
 
 interface PlayerSetupProps {
   roomSet: CardSet
-  onStart: (playerCount: number, playerNames: string[]) => void
+  onStart: (playerCount: number, playerNames: string[], difficulty: Difficulty) => void
   onBack: () => void
 }
 
 export function PlayerSetup({ roomSet, onStart, onBack }: PlayerSetupProps) {
   const [playerCount, setPlayerCount] = useState(2)
   const [playerNames, setPlayerNames] = useState(['', '', '', ''])
+  const [difficulty, setDifficulty] = useState<Difficulty>('medium')
+  const cardCount = cardsForDifficulty(roomSet.cards, difficulty).length
+  const canStart = cardCount >= 1 + playerCount * CARDS_PER_PLAYER
 
   const changePlayerName = (index: number, name: string) => {
     setPlayerNames((names) => names.map((currentName, currentIndex) => (currentIndex === index ? name : currentName)))
@@ -51,10 +57,20 @@ export function PlayerSetup({ roomSet, onStart, onBack }: PlayerSetupProps) {
             </label>
           ))}
         </fieldset>
-        <p className="setup-deck">
-          {roomSet.years && `${roomSet.years} · `}{roomSet.cards.length} karet · {roomSet.datePrecision === 'day' ? 'řazení podle celého data' : 'řazení podle roku'}
+        <label className="difficulty-field">
+          <strong>Obtížnost</strong>
+          <select value={difficulty} aria-describedby="setup-deck" onChange={(event) => setDifficulty(event.target.value as Difficulty)}>
+            <option value="easy">{difficultyLabels.easy} · lehké karty</option>
+            <option value="medium">{difficultyLabels.medium} · lehké a střední</option>
+            <option value="hard">{difficultyLabels.hard} · všechny karty</option>
+          </select>
+        </label>
+        <p className="setup-deck" id="setup-deck" aria-live="polite">
+          {roomSet.years && `${roomSet.years} · `}{cardCount} karet · {roomSet.datePrecision === 'day' ? 'řazení podle celého data' : 'řazení podle roku'}
+          {!canStart && ' · Pro tento počet hráčů je potřeba více karet.'}
         </p>
-        <button type="button" className="primary-button setup-start" onClick={() => onStart(playerCount, playerNames)}>Rozdat karty</button>
+        <button type="button" className="primary-button setup-start" disabled={!canStart}
+          onClick={() => onStart(playerCount, playerNames, difficulty)}>Rozdat karty</button>
       </section>
     </main>
   )

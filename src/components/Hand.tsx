@@ -7,7 +7,7 @@ interface HandProps {
   playerName: string
   cards: HistoricalCard[]
   selectedCardId?: string
-  placedCardId?: string
+  hintedCardIds?: readonly string[]
   draggedCardId?: string
   handDropIndex?: number
   isDropTarget?: boolean
@@ -21,7 +21,7 @@ export function Hand({
   playerName,
   cards,
   selectedCardId,
-  placedCardId,
+  hintedCardIds,
   draggedCardId,
   handDropIndex,
   isDropTarget = false,
@@ -30,16 +30,15 @@ export function Hand({
   onCardSelect,
   onInspectCard,
 }: HandProps) {
-  const cardsInHand = cards.filter((card) => card.id !== placedCardId || card.id === draggedCardId)
-  const draggedCard = cardsInHand.find((card) => card.id === draggedCardId)
-  const remainingCards = cardsInHand.filter((card) => card.id !== draggedCardId)
+  const draggedCard = cards.find((card) => card.id === draggedCardId)
+  const remainingCards = cards.filter((card) => card.id !== draggedCardId)
   const orderedCards = draggedCard && handDropIndex !== undefined
     ? [
         ...remainingCards.slice(0, handDropIndex),
         draggedCard,
         ...remainingCards.slice(handDropIndex),
       ]
-    : cardsInHand
+    : cards
 
   return (
     <section className={`hand-section ${isDropTarget ? 'is-drop-target' : ''}`} data-hand-bank aria-label={`Ruka hráče ${playerName}`}>
@@ -57,7 +56,7 @@ export function Hand({
               onInspect={onInspectCard}
               className={`hand-card ${card.id === draggedCardId ? 'is-dragging' : ''}`}
             />
-            <CardInfoButton card={card} onInspect={onInspectCard} />
+            <CardInfoButton card={card} onInspect={onInspectCard} isHint used={hintedCardIds?.includes(card.id)} />
           </div>
         ))}
       </div>

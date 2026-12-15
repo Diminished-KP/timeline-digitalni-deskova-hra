@@ -1,8 +1,9 @@
 import type { HistoricalCard } from '../types/game'
+import { withCardNote } from './cardNotes'
 
 // Rok je záměrně jedinou časovou přesností. Karty se stejným rokem mohou být
 // umístěny v libovolném pořadí vedle sebe.
-export const historicalCards: HistoricalCard[] = [
+const originalCards: HistoricalCard[] = [
   { id: 'athens-democracy', title: 'Athénská demokracie', year: -508, description: 'V Athénách začínají Kleisthenovy reformy, které položily základy demokracie.', category: 'politika', source: 'Encyclopaedia Britannica: Democracy' },
   { id: 'alexander-death', title: 'Smrt Alexandra Velikého', year: -323, description: 'Ve věku 32 let umírá makedonský král a dobyvatel Alexandr Veliký.', category: 'politika', source: 'Encyclopaedia Britannica: Alexander the Great' },
   { id: 'caesar-death', title: 'Zavraždění Julia Caesara', year: -44, description: 'Římský diktátor Julius Caesar je zavražděn v senátu.', category: 'politika', source: 'Encyclopaedia Britannica: Julius Caesar' },
@@ -157,3 +158,5 @@ export const historicalCards: HistoricalCard[] = [
   { id: 'mandela-released', title: 'Propuštění Nelsona Mandely', year: 1990, description: 'Nelson Mandela je po 27 letech propuštěn z vězení.', category: 'politika', source: 'Nelson Mandela Foundation: Release from prison' },
   { id: 'soviet-union-dissolution', title: 'Rozpad Sovětského svazu', year: 1991, description: 'Sovětský svaz formálně zaniká.', category: 'politika', source: 'Encyclopaedia Britannica: Soviet Union' },
 ]
+
+export const historicalCards = originalCards.map(withCardNote)

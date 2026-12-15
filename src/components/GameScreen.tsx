@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { GameState, HistoricalCard } from '../types/game'
 import { formatCardDate } from '../logic/cardDate'
-import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCard, placeCard, returnCardToHand, selectSlot } from '../logic/game'
+import { confirmTurn, continueToNextTurn, formatScore, moveCardInHand, openCardHint, pickCard, placeCard, returnCardToHand } from '../logic/game'
 import { CardDetailsDialog } from './CardDetailsDialog'
 import { GameCard } from './GameCard'
 import { Hand } from './Hand'
@@ -13,6 +13,7 @@ interface GameScreenProps {
   game: GameState
   setName: string
   onChange: (game: GameState) => void
+  onFinish: () => void
   onReturnToMenu: () => void
 }
 
@@ -25,7 +26,6 @@ interface DragState {
   y: number
   mode: 'press' | 'drag' | 'carry'
   wasPicked: boolean
-  wasPlaced: boolean
   dropTarget?: DropTarget
 }
 
@@ -37,16 +37,28 @@ function movedPastThreshold(drag: DragState, x: number, y: number) {
   return Math.hypot(x - drag.startX, y - drag.startY) >= DRAG_THRESHOLD
 }
 
-export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScreenProps) {
+export function GameScreen({ game, setName, onChange, onFinish, onReturnToMenu }: GameScreenProps) {
   const activePlayer = game.players[game.activePlayerIndex]
   const selectedCard = activePlayer.hand.find((card) => card.id === game.selectedCardId)
-  const readyToConfirm = canConfirmTurn(game)
+  const success = game.lastTurn?.wasCorrect ? game.lastTurn : undefined
+  const canPlay = game.status === 'playing'
   const [dragState, setDragState] = useState<DragState | null>(null)
   const [detailCard, setDetailCard] = useState<HistoricalCard | null>(null)
   const gameSurface = useRef<HTMLElement>(null)
   const deckStack = useRef<HTMLSpanElement>(null)
   const dealLayer = useRef<HTMLDivElement>(null)
   const activeDrag = useRef<DragState | null>(null)
+
+  const finishSuccessfulTurn = useEffectEvent(() => {
+    if (game.status === 'won') onFinish()
+    else onChange(continueToNextTurn(game))
+  })
+
+  useEffect(() => {
+    if (!success) return
+    const timer = window.setTimeout(() => finishSuccessfulTurn(), 1450)
+    return () => window.clearTimeout(timer)
+  }, [success])
 
   useLayoutEffect(() => {
     if (gameSurface.current && deckStack.current && dealLayer.current) {
@@ -56,7 +68,10 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
 
   const inspectCard = (card: HistoricalCard) => {
     const drag = activeDrag.current
-    if (game.status === 'playing' && (!drag || drag.mode === 'carry')) setDetailCard(card)
+    if (!canPlay || (drag && drag.mode !== 'carry')) return
+    const withHint = openCardHint(game, card.id)
+    if (withHint !== game) onChange(withHint)
+    setDetailCard(card)
   }
 
   const updateDrag = (drag: DragState | null) => {
@@ -100,7 +115,14 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
     if (!drag) return
 
     updateDrag(null)
-    if (!drag.wasPlaced) onChange(returnCardToHand(game))
+    onChange(returnCardToHand(game))
+  }
+
+  const submitPlacement = (cardId: string, slot: number) => {
+    if (!canPlay) return
+    updateDrag(null)
+    const placed = placeCard(game, cardId, slot)
+    if (placed !== game) onChange(confirmTurn(placed))
   }
 
   const dropCard = (drag: DragState, target: DropTarget) => {
@@ -109,9 +131,11 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
       return
     }
 
-    updateDrag(null)
-    if (target.type === 'slot') onChange(placeCard(game, drag.card.id, target.slot))
-    else onChange(moveCardInHand(game, drag.card.id, target.insertIndex))
+    if (target.type === 'slot') submitPlacement(drag.card.id, target.slot)
+    else {
+      updateDrag(null)
+      onChange(moveCardInHand(game, drag.card.id, target.insertIndex))
+    }
   }
 
   const startCardDrag = (card: HistoricalCard, event: ReactPointerEvent<HTMLElement>) => {
@@ -119,7 +143,6 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
     if (!surface || activeDrag.current || !event.isPrimary || event.button !== 0 || game.status !== 'playing') return
 
     const wasPicked = game.selectedCardId === card.id
-    const wasPlaced = wasPicked && game.selectedSlot !== undefined
     if (!wasPicked) onChange(pickCard(game, card.id))
 
     event.preventDefault()
@@ -134,7 +157,6 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
       y: event.clientY,
       mode: 'press',
       wasPicked,
-      wasPlaced,
     })
   }
 
@@ -165,14 +187,14 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
       updateDrag({ ...drag, mode: 'carry', x: event.clientX, y: event.clientY })
     } else {
       updateDrag(null)
-      if (drag.wasPicked && !drag.wasPlaced) onChange(returnCardToHand(game))
+      if (drag.wasPicked) onChange(returnCardToHand(game))
     }
   }
 
   const placeCarriedCard = (event: ReactPointerEvent<HTMLElement>) => {
     const drag = activeDrag.current
     if (drag?.mode !== 'carry' || drag.pointerId !== event.pointerId || event.button !== 0) return
-    if (event.target instanceof Element && event.target.closest('[data-card-info], .placement-confirm')) return
+    if (event.target instanceof Element && event.target.closest('[data-card-info]')) return
 
     const target = getDropTarget(event.clientX, event.clientY, drag.card.id)
     if (!target) return
@@ -223,7 +245,7 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
           <span className="brand-mark">T</span>
           <span>Knihovna</span>
         </button>
-        <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} />
+        <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} earnedPoints={success?.scoreChange} />
       </header>
 
       <div className="game-content">
@@ -231,7 +253,7 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
           <section className="turn-banner">
             <div aria-live="polite">
               <p className="eyebrow">Právě hraje · {setName}</p>
-              <h1>{activePlayer.name}</h1>
+              <h1 className="active-turn-name" key={activePlayer.id}>{activePlayer.name}</h1>
             </div>
             <div className="deck-counter" aria-label={`V balíčku zbývá ${game.deck.length} karet`}>
               <span ref={deckStack} className={`table-card-back deck-stack ${game.deck.length === 0 ? 'is-empty' : ''}`} aria-hidden="true" />
@@ -242,24 +264,20 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
           <Timeline
             cards={game.timeline}
             datePrecision={game.datePrecision}
-            selectedSlot={game.selectedSlot}
-            canSelectSlot={Boolean(game.selectedCardId)}
-            onSelectSlot={(slot) => onChange(selectSlot(game, slot))}
-            pendingCard={selectedCard}
-            canConfirmPlacement={readyToConfirm}
-            onConfirmPlacement={() => onChange(confirmTurn(game))}
+            canSelectSlot={canPlay && Boolean(selectedCard)}
+            onSelectSlot={(slot) => { if (selectedCard) submitPlacement(selectedCard.id, slot) }}
+            highlightedCardId={success?.card.id}
             dropTargetSlot={dropTarget?.type === 'slot' ? dropTarget.slot : undefined}
-            onPendingCardPointerDown={(event) => selectedCard && startCardDrag(selectedCard, event)}
             onInspectCard={inspectCard}
           />
 
           <section className="drag-instructions" aria-live="polite">
             <p>
-              {selectedCard
-                ? game.selectedSlot !== undefined
-                  ? 'Umístění zkontrolujte fajfkou pod kartou, nebo ji přetáhněte zpět do ruky.'
-                  : 'Položte kartu do vybrané mezery na časové ose.'
-                : 'Kartu přetáhněte, nebo ji kliknutím zvedněte a dalším kliknutím položte.'}
+              {success
+                ? <strong className="correct-placement">Správně! {success.card.title} · {formatCardDate(success.card, game.datePrecision)}</strong>
+                : selectedCard
+                  ? 'Položte kartu do vybrané mezery na časové ose.'
+                  : 'Kartu přetáhněte, nebo ji kliknutím zvedněte a dalším kliknutím položte.'}
             </p>
           </section>
 
@@ -267,11 +285,11 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
             playerName={activePlayer.name}
             cards={activePlayer.hand}
             selectedCardId={game.selectedCardId}
-            placedCardId={game.selectedSlot !== undefined ? selectedCard?.id : undefined}
+            hintedCardIds={game.hintedCardIds}
             draggedCardId={dragState?.card.id}
             handDropIndex={dropTarget?.type === 'hand' ? dropTarget.insertIndex : undefined}
             isDropTarget={dropTarget?.type === 'hand'}
-            disabled={false}
+            disabled={!canPlay}
             onCardPointerDown={startCardDrag}
             onCardSelect={(card) => {
               updateDrag(null)
@@ -290,14 +308,15 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
         </div>
       )}
 
-      <CardDetailsDialog card={detailCard} onClose={() => setDetailCard(null)} />
+      <CardDetailsDialog card={detailCard} countsAsHint={!!detailCard && game.hintedCardIds?.includes(detailCard.id)}
+        onClose={() => setDetailCard(null)} />
 
-      {game.status === 'result' && game.lastTurn && (
+      {game.status === 'result' && game.lastTurn && !game.lastTurn.wasCorrect && (
         <div className="modal-backdrop" role="presentation">
-          <section className={`result-dialog ${game.lastTurn.wasCorrect ? 'is-correct' : 'is-wrong'}`} role="dialog" aria-modal="true" aria-labelledby="result-title">
-            <span className="result-icon" aria-hidden="true">{game.lastTurn.wasCorrect ? '✓' : '×'}</span>
+          <section className="result-dialog is-wrong" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <span className="result-icon" aria-hidden="true">×</span>
             <p className="eyebrow">{game.lastTurn.playerName}</p>
-            <h2 id="result-title">{game.lastTurn.wasCorrect ? 'Správně zařazeno!' : 'Tentokrát to nevyšlo.'}</h2>
+            <h2 id="result-title">Tentokrát to nevyšlo.</h2>
             <p>
               Událost <strong>{game.lastTurn.card.title}</strong> {game.datePrecision === 'day' ? 'má datum' : 'patří do roku'} <strong>{formatCardDate(game.lastTurn.card, game.datePrecision)}</strong>.
             </p>
@@ -309,14 +328,10 @@ export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScre
                   : game.lastTurn.card.source}
               </p>
             )}
-            <p className={`score-change ${game.lastTurn.scoreChange > 0 ? 'is-positive' : 'is-negative'}`}>
-              {game.lastTurn.scoreChange > 0 ? '+1 bod' : '−1 bod'}
+            <p className="score-change is-negative">{formatScore(game.lastTurn.scoreChange)} bod</p>
+            <p className="draw-note">
+              {game.lastTurn.drawnCard ? 'Za chybnou kartu jste si dobrali náhradní kartu.' : 'Balíček je prázdný, náhradní kartu nelze dobrat.'}
             </p>
-            {!game.lastTurn.wasCorrect && (
-              <p className="draw-note">
-                {game.lastTurn.drawnCard ? 'Za chybnou kartu jste si dobrali náhradní kartu.' : 'Balíček je prázdný, náhradní kartu nelze dobrat.'}
-              </p>
-            )}
             <button type="button" className="primary-button" onClick={() => onChange(continueToNextTurn(game))}>
               Další hráč
             </button>

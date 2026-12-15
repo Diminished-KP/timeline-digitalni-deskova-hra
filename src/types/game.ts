@@ -1,6 +1,7 @@
 export type Category = 'věda' | 'politika' | 'války' | 'kultura' | 'objevy' | 'společnost' | 'technologie'
 
 export type DatePrecision = 'year' | 'day'
+export type Difficulty = 'easy' | 'medium' | 'hard'
 
 export interface HistoricalCard {
   id: string
@@ -8,6 +9,8 @@ export interface HistoricalCard {
   year: number
   date?: { month: number; day: number }
   description: string
+  difficulty?: Difficulty
+  context?: string
   category: Category
   source: string
   sourceUrl?: string
@@ -41,6 +44,7 @@ export interface GameState {
   deck: HistoricalCard[]
   selectedCardId?: string
   selectedSlot?: number
+  hintedCardIds?: readonly string[]
   lastTurn?: TurnResult
   winnerId?: string
 }
