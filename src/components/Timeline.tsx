@@ -1,5 +1,6 @@
-import type { PointerEventHandler } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEventHandler } from 'react'
 import type { DatePrecision, HistoricalCard } from '../types/game'
+import { CardInfoButton } from './CardInfoButton'
 import { GameCard } from './GameCard'
 
 interface TimelineProps {
@@ -31,48 +32,89 @@ export function Timeline({
   onInspectCard,
   showSlots = true,
 }: TimelineProps) {
+  const lane = useRef<HTMLDivElement>(null)
+  const [pageSize, setPageSize] = useState(1)
+  const [firstCard, setFirstCard] = useState(0)
+  const lastPage = Math.max(0, Math.ceil(cards.length / pageSize) - 1)
+  const page = Math.min(lastPage, Math.floor(firstCard / pageSize))
+  const start = page * pageSize
+  const end = Math.min(start + pageSize, cards.length)
+  const changePage = (next: number) => setFirstCard(next * pageSize)
+  const showPlacementLink = selectedSlot !== undefined && (selectedSlot < start || selectedSlot > end)
+
+  useLayoutEffect(() => {
+    const element = lane.current
+    if (!element) return
+    // Reserve room for the pending card and all insertion buttons.
+    const measure = () => {
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+      const cardAndSlot = 9 * rem
+      const placementSpace = 9.25 * rem
+      setPageSize(Math.max(1, Math.min(7, Math.floor((element.clientWidth - placementSpace) / cardAndSlot))))
+    }
+    measure()
+    const resize = new ResizeObserver(measure)
+    resize.observe(element)
+    return () => resize.disconnect()
+  }, [])
+
   return (
     <section className="timeline-section" aria-label="Časová osa">
       <div className="section-heading">
         <h2>Časová osa</h2>
+        {lastPage > 0 && (
+          <nav className="timeline-pages" aria-label="Stránky časové osy">
+            {showPlacementLink && (
+              <button type="button" className="timeline-pending-link" onClick={() => changePage(Math.min(lastPage, Math.floor(selectedSlot / pageSize)))}
+                aria-label="Zobrazit umístěnou kartu">Umístění</button>
+            )}
+            <button type="button" onClick={() => changePage(page - 1)} disabled={page === 0} aria-label="Starší karty">←</button>
+            <span aria-live="polite">{start + 1}–{end} / {cards.length}</span>
+            <button type="button" onClick={() => changePage(page + 1)} disabled={page === lastPage} aria-label="Novější karty">→</button>
+          </nav>
+        )}
       </div>
-      <div className="timeline-scroll">
-        <div className="timeline" data-timeline>
-          {cards.map((card, index) => (
-            <div className="timeline-item" key={card.id}>
-              {showSlots && (
-                <Placement
-                  slot={index}
-                  selected={selectedSlot === index}
-                  dropTarget={dropTargetSlot === index}
-                  card={selectedSlot === index ? pendingCard : undefined}
-                  canConfirm={canConfirmPlacement}
-                  onConfirm={onConfirmPlacement}
-                  disabled={!canSelectSlot}
-                  onClick={() => onSelectSlot?.(index)}
-                  onPointerDown={onPendingCardPointerDown}
-                  onInspectCard={onInspectCard}
-                  label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
-                />
-              )}
-              <div data-timeline-card>
-                <GameCard card={card} revealDate={datePrecision} onInspect={onInspectCard} className="timeline-card" />
+      <div className="timeline-lane" ref={lane}>
+        <div className="timeline" data-timeline data-timeline-end={end}>
+          {cards.slice(start, end).map((card, offset) => {
+            const index = start + offset
+            return (
+              <div className="timeline-item" key={card.id}>
+                {showSlots && (
+                  <Placement
+                    slot={index}
+                    selected={selectedSlot === index}
+                    dropTarget={dropTargetSlot === index}
+                    card={selectedSlot === index ? pendingCard : undefined}
+                    canConfirm={canConfirmPlacement}
+                    onConfirm={onConfirmPlacement}
+                    disabled={!canSelectSlot}
+                    onClick={() => onSelectSlot?.(index)}
+                    onPointerDown={onPendingCardPointerDown}
+                    onInspectCard={onInspectCard}
+                    label={index === 0 ? 'Před první kartu' : `Mezi kartou ${index} a ${index + 1}`}
+                  />
+                )}
+                <div data-timeline-card={index} className="card-with-info">
+                  <GameCard card={card} revealDate={datePrecision} onInspect={onInspectCard} className="timeline-card" />
+                  <CardInfoButton card={card} onInspect={onInspectCard} />
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
           {showSlots && (
             <Placement
-              slot={cards.length}
-              selected={selectedSlot === cards.length}
-              dropTarget={dropTargetSlot === cards.length}
-              card={selectedSlot === cards.length ? pendingCard : undefined}
+              slot={end}
+              selected={selectedSlot === end}
+              dropTarget={dropTargetSlot === end}
+              card={selectedSlot === end ? pendingCard : undefined}
               canConfirm={canConfirmPlacement}
               onConfirm={onConfirmPlacement}
               disabled={!canSelectSlot}
-              onClick={() => onSelectSlot?.(cards.length)}
+              onClick={() => onSelectSlot?.(end)}
               onPointerDown={onPendingCardPointerDown}
               onInspectCard={onInspectCard}
-              label="Za poslední kartu"
+              label={end === cards.length ? 'Za poslední kartu' : `Mezi kartou ${end} a ${end + 1}`}
             />
           )}
         </div>
@@ -115,7 +157,10 @@ function Placement({
         data-timeline-slot={slot}
         onPointerDown={onPointerDown}
       >
-        <GameCard card={card} onInspect={onInspectCard} className="placement-card" />
+        <div className="card-with-info">
+          <GameCard card={card} onInspect={onInspectCard} className="placement-card" />
+          <CardInfoButton card={card} onInspect={onInspectCard} />
+        </div>
         {canConfirm && (
           <button
             type="button"
@@ -140,7 +185,7 @@ function Placement({
       onClick={onClick}
       aria-label={label}
     >
-      <span aria-hidden="true" />
+      <span aria-hidden="true">+</span>
     </button>
   )
 }

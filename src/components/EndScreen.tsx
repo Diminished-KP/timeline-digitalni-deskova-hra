@@ -71,7 +71,7 @@ export function EndScreen({ game, onNewGame, onMenu }: EndScreenProps) {
         )}
         <div className="end-actions">
           <button type="button" className="primary-button" onClick={onNewGame}>Nová hra</button>
-          <button type="button" className="secondary-button" onClick={onMenu}>Hlavní menu</button>
+          <button type="button" className="secondary-button" onClick={onMenu}>Knihovna</button>
         </div>
       </section>
       <CardDetailsDialog card={detailCard} onClose={() => setDetailCard(null)} />

@@ -1,5 +1,6 @@
 import type { PointerEventHandler } from 'react'
 import type { HistoricalCard } from '../types/game'
+import { CardInfoButton } from './CardInfoButton'
 import { GameCard } from './GameCard'
 
 interface HandProps {
@@ -12,6 +13,7 @@ interface HandProps {
   isDropTarget?: boolean
   disabled: boolean
   onCardPointerDown: (card: HistoricalCard, event: Parameters<PointerEventHandler<HTMLButtonElement>>[0]) => void
+  onCardSelect: (card: HistoricalCard) => void
   onInspectCard: (card: HistoricalCard) => void
 }
 
@@ -25,6 +27,7 @@ export function Hand({
   isDropTarget = false,
   disabled,
   onCardPointerDown,
+  onCardSelect,
   onInspectCard,
 }: HandProps) {
   const cardsInHand = cards.filter((card) => card.id !== placedCardId || card.id === draggedCardId)
@@ -45,14 +48,16 @@ export function Hand({
       </div>
       <div className="hand-cards">
         {orderedCards.map((card) => (
-          <div className="hand-card-wrapper" data-hand-card-id={card.id} key={card.id}>
+          <div className="hand-card-wrapper card-with-info" data-hand-card-id={card.id} key={card.id}>
             <GameCard
               card={card}
               selected={card.id === selectedCardId}
               onPointerDown={disabled ? undefined : (event) => onCardPointerDown(card, event)}
+              onClick={disabled ? undefined : () => onCardSelect(card)}
               onInspect={onInspectCard}
               className={`hand-card ${card.id === draggedCardId ? 'is-dragging' : ''}`}
             />
+            <CardInfoButton card={card} onInspect={onInspectCard} />
           </div>
         ))}
       </div>

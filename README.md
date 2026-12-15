@@ -20,7 +20,9 @@ npm run build
 
 Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, takže sestavená aplikace používá relativní cesty a může fungovat i v podadresáři GitHub Pages.
 
-Obrázek knihovny a 3D kód se sestavují do `dist`. Three.js vykresluje stůl v prohlížeči přes WebGL 2. Na zařízeních bez WebGL 2 se zobrazí stejná herní plocha na stole vykresleném pomocí CSS.
+Three.js načítá 3D knihovnu v prohlížeči přes WebGL 2. Pohyb funguje pomocí WASD, rozhlížení šipkami nebo tažením myší. Přiblížení ke stolu otevře přípravu partie s balíčkem příslušného sálu. Tlačítko **Vybrat sál** umožňuje přejít rovnou k přípravě i na dotykových zařízeních a bez WebGL 2.
+
+Partie se odehrává v HTML a CSS. Delší časovou osou se listuje šipkami přímo na hrací ploše.
 
 ## Pravidla prototypu
 
@@ -33,6 +35,6 @@ Obrázek knihovny a 3D kód se sestavují do `dist`. Three.js vykresluje stůl v
 
 ## Přidávání sad
 
-Nové karty patří do samostatného souboru v `src/data/sets/`. Sadu zaregistrujte v `src/data/cardSets.ts` a přiřaďte jí případné starší karty podle jejich existujících ID. Jedna původní karta může být ve více sadách a možnost **Všechny karty** ji přesto zahrne jen jednou.
+Nové karty patří do samostatného souboru v `src/data/sets/`. Sadu zaregistrujte v `src/data/cardSets.ts` a přiřaďte jí případné starší karty podle jejich existujících ID. Knihovna vytvoří pro novou sadu další sál. Jeho výzdobu lze nastavit v `src/graphics/libraryLayout.ts`. Jedna původní karta může být ve více sadách a možnost **Všechny karty** ji přesto zahrne jen jednou.
 
 Datum zapisujte do datových polí, případně do trojice `[rok, měsíc, den]` v souboru sady. V názvu ani popisu neuvádějte datum ani zkrácený letopočet. Pokud je součástí ustáleného názvu události, pojmenujte kartu jinak.

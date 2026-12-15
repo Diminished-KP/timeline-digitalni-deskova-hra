@@ -49,7 +49,7 @@ export function GameCard({
       <button
         type="button"
         className={`game-card game-card-button ${selected ? 'is-selected' : ''} ${className}`}
-        onClick={onClick}
+        onClick={(event) => { if (!onPointerDown || event.detail === 0) onClick?.() }}
         onPointerDown={onPointerDown}
         aria-pressed={selected}
         {...inspectProps}

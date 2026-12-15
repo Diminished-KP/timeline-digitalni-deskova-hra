@@ -6,20 +6,11 @@ export function animateOpeningDeal(surface: HTMLElement, deck: HTMLElement, laye
   if (motion.matches || typeof layer.animate !== 'function') return
 
   const origin = deck.getBoundingClientRect()
-  const { scrollX, scrollY } = window
   const targets = surface.querySelectorAll<HTMLElement>('[data-timeline-card], [data-hand-card-id]')
-  const laneOffsets = new Map<HTMLElement, number>()
   const animations: Animation[] = []
 
   targets.forEach((target, index) => {
     const bounds = target.getBoundingClientRect()
-    const lane = target.closest<HTMLElement>('.timeline-scroll, .hand-cards')
-    if (lane) {
-      const laneBounds = lane.getBoundingClientRect()
-      if (bounds.right <= laneBounds.left || bounds.left >= laneBounds.right) return
-      laneOffsets.set(lane, lane.scrollLeft)
-    }
-
     const x = origin.left + origin.width / 2 - (bounds.left + bounds.width / 2)
     const y = origin.top + origin.height / 2 - (bounds.top + bounds.height / 2)
     const clone = document.createElement('span')
@@ -53,18 +44,8 @@ export function animateOpeningDeal(surface: HTMLElement, deck: HTMLElement, laye
     surface.removeEventListener('pointerdown', stop, true)
     surface.removeEventListener('keydown', stop, true)
     window.removeEventListener('resize', stop)
-    window.removeEventListener('scroll', stopOnScroll, true)
     motion.removeEventListener('change', stop)
   }
-  const stopOnScroll = (event: Event) => {
-    if (event.target === document && (window.scrollX !== scrollX || window.scrollY !== scrollY)) stop()
-    if (event.target instanceof HTMLElement) {
-      const start = laneOffsets.get(event.target)
-      // Scroll snapping can nudge a newly mounted card lane by a few pixels.
-      if (start !== undefined && Math.abs(event.target.scrollLeft - start) > 8) stop()
-    }
-  }
-
   const lastReveal = animations.at(-1)
   if (!lastReveal) return
   lastReveal.onfinish = stop
@@ -72,7 +53,6 @@ export function animateOpeningDeal(surface: HTMLElement, deck: HTMLElement, laye
   surface.addEventListener('pointerdown', stop, true)
   surface.addEventListener('keydown', stop, true)
   window.addEventListener('resize', stop)
-  window.addEventListener('scroll', stopOnScroll, true)
   motion.addEventListener('change', stop)
   return stop
 }

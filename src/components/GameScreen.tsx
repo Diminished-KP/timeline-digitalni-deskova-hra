@@ -5,13 +5,13 @@ import { canConfirmTurn, confirmTurn, continueToNextTurn, moveCardInHand, pickCa
 import { CardDetailsDialog } from './CardDetailsDialog'
 import { GameCard } from './GameCard'
 import { Hand } from './Hand'
-import { LibraryTable } from './LibraryTable'
 import { animateOpeningDeal } from './openingDeal'
 import { PlayerStatus } from './PlayerStatus'
 import { Timeline } from './Timeline'
 
 interface GameScreenProps {
   game: GameState
+  setName: string
   onChange: (game: GameState) => void
   onReturnToMenu: () => void
 }
@@ -37,7 +37,7 @@ function movedPastThreshold(drag: DragState, x: number, y: number) {
   return Math.hypot(x - drag.startX, y - drag.startY) >= DRAG_THRESHOLD
 }
 
-export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) {
+export function GameScreen({ game, setName, onChange, onReturnToMenu }: GameScreenProps) {
   const activePlayer = game.players[game.activePlayerIndex]
   const selectedCard = activePlayer.hand.find((card) => card.id === game.selectedCardId)
   const readyToConfirm = canConfirmTurn(game)
@@ -50,7 +50,6 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
 
   useLayoutEffect(() => {
     if (gameSurface.current && deckStack.current && dealLayer.current) {
-      window.scrollTo(0, 0)
       return animateOpeningDeal(gameSurface.current, deckStack.current, dealLayer.current)
     }
   }, [])
@@ -76,11 +75,11 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
     const timeline = target?.closest<HTMLElement>('[data-timeline]')
     if (timeline) {
       const cards = Array.from(timeline.querySelectorAll<HTMLElement>('[data-timeline-card]'))
-      const index = cards.findIndex((card) => {
+      const neighbor = cards.find((card) => {
         const bounds = card.getBoundingClientRect()
         return clientX < bounds.left + bounds.width / 2
       })
-      return { type: 'slot', slot: index === -1 ? cards.length : index }
+      return { type: 'slot', slot: Number(neighbor?.dataset.timelineCard ?? timeline.dataset.timelineEnd) }
     }
 
     const hand = target?.closest('[data-hand-bank]')
@@ -173,6 +172,7 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
   const placeCarriedCard = (event: ReactPointerEvent<HTMLElement>) => {
     const drag = activeDrag.current
     if (drag?.mode !== 'carry' || drag.pointerId !== event.pointerId || event.button !== 0) return
+    if (event.target instanceof Element && event.target.closest('[data-card-info], .placement-confirm')) return
 
     const target = getDropTarget(event.clientX, event.clientY, drag.card.id)
     if (!target) return
@@ -219,19 +219,18 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
       }}
     >
       <header className="game-header">
-        <button type="button" className="brand brand-button" onClick={onReturnToMenu} aria-label="Zpět do hlavního menu">
+        <button type="button" className="brand brand-button" onClick={onReturnToMenu} aria-label="Zpět do knihovny">
           <span className="brand-mark">T</span>
-          <span>Timeline</span>
+          <span>Knihovna</span>
         </button>
         <PlayerStatus players={game.players} activePlayerIndex={game.activePlayerIndex} />
       </header>
 
       <div className="game-content">
         <div className="board-column">
-          <LibraryTable />
           <section className="turn-banner">
             <div aria-live="polite">
-              <p className="eyebrow">Právě hraje</p>
+              <p className="eyebrow">Právě hraje · {setName}</p>
               <h1>{activePlayer.name}</h1>
             </div>
             <div className="deck-counter" aria-label={`V balíčku zbývá ${game.deck.length} karet`}>
@@ -274,6 +273,10 @@ export function GameScreen({ game, onChange, onReturnToMenu }: GameScreenProps) 
             isDropTarget={dropTarget?.type === 'hand'}
             disabled={false}
             onCardPointerDown={startCardDrag}
+            onCardSelect={(card) => {
+              updateDrag(null)
+              onChange(game.selectedCardId === card.id ? returnCardToHand(game) : pickCard(game, card.id))
+            }}
             onInspectCard={inspectCard}
           />
         </div>
