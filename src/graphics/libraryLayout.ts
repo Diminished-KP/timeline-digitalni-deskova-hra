@@ -1,10 +1,10 @@
-import { cardSets } from '../data/cardSets'
+import { cardSets, type CardSet } from '../data/cardSets'
 
 const exhibits = {
-  wwii: { color: '#693940', exhibit: 'radio' },
-  'cold-war': { color: '#2c5368', exhibit: 'globe' },
-  'nineteenth-century': { color: '#77532e', exhibit: 'clock' },
-  inventions: { color: '#5d4c73', exhibit: 'gears' },
+  wwii: { color: '#693940', exhibit: 'wartime' },
+  'cold-war': { color: '#2c5368', exhibit: 'space-age' },
+  'nineteenth-century': { color: '#77532e', exhibit: 'victorian' },
+  inventions: { color: '#5d4c73', exhibit: 'workshop' },
 } as const
 
 const orderedSets = [...cardSets.slice(1), cardSets[0]]
@@ -24,8 +24,10 @@ export const tableX = 7.1
 export const tableHalfWidth = 1.12
 export const tableHalfDepth = 0.67
 export const lobbyEntrance = { x: 0, z: 5.2 }
+export const rulesDesk = { x: 0, z: 3.45, halfWidth: 0.72, halfDepth: 0.42 }
 
 const playerRadius = 0.25
+export type LibraryInteraction = CardSet | 'rules'
 
 export function roomAt(x: number, z: number) {
   return libraryRooms.find((room) => x * room.side > corridorHalfWidth && Math.abs(z - room.z) < roomDepth)
@@ -40,8 +42,17 @@ export function tableWithinReach(x: number, z: number) {
   if (Math.hypot(dx, dz) < 0.95) return room.set
 }
 
+export function interactionAt(x: number, z: number): LibraryInteraction | undefined {
+  const dx = Math.max(0, Math.abs(x - rulesDesk.x) - rulesDesk.halfWidth)
+  const dz = Math.max(0, Math.abs(z - rulesDesk.z) - rulesDesk.halfDepth)
+  if (Math.hypot(dx, dz) < 1.45) return 'rules'
+  return tableWithinReach(x, z)
+}
+
 export function canWalkTo(x: number, z: number) {
   if (z < corridorEnd + playerRadius || z > corridorStart - playerRadius) return false
+  if (Math.abs(x - rulesDesk.x) < rulesDesk.halfWidth + playerRadius
+    && Math.abs(z - rulesDesk.z) < rulesDesk.halfDepth + playerRadius) return false
   if (Math.abs(x) < corridorHalfWidth - playerRadius) return true
 
   const room = libraryRooms.find((candidate) =>

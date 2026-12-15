@@ -20,7 +20,9 @@ npm run build
 
 Projekt používá React, TypeScript a Vite. Konfigurace Vite má `base: './'`, takže sestavená aplikace používá relativní cesty a může fungovat i v podadresáři GitHub Pages.
 
-Three.js načítá 3D knihovnu v prohlížeči přes WebGL 2. Pohyb funguje pomocí WASD, rozhlížení šipkami nebo tažením myší. Přiblížení ke stolu otevře přípravu partie s balíčkem příslušného sálu. Tlačítko **Vybrat sál** umožňuje přejít rovnou k přípravě i na dotykových zařízeních a bez WebGL 2.
+Three.js načítá 3D knihovnu v prohlížeči přes WebGL 2. Kliknutím do scény zapnete rozhlížení myší. Pohyb funguje pomocí WASD a Esc uvolní kurzor. Klávesou **E** přečtete knihu na vstupním stolku nebo otevřete přípravu partie u hracího stolu v některém ze sálů.
+
+Tlačítko **Vybrat sál** otevře přípravu přímo i na dotykových zařízeních a bez WebGL 2.
 
 Partie se odehrává v HTML a CSS. Delší časovou osou se listuje šipkami přímo na hrací ploše.
 

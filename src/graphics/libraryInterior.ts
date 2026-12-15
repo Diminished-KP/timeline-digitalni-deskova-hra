@@ -1,11 +1,13 @@
 import {
   BoxGeometry, CanvasTexture, CylinderGeometry, DirectionalLight, Group, HemisphereLight,
   InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Scene,
-  SphereGeometry, SRGBColorSpace, TorusGeometry, type BufferGeometry, type Material,
+  SphereGeometry, SRGBColorSpace, type BufferGeometry, type Material,
 } from 'three'
+import { createRulesBook } from './libraryBook'
+import { addRoomExhibits, type ExhibitFinish, type ExhibitShape } from './libraryExhibits'
 import {
   corridorEnd, corridorHalfWidth, corridorStart, doorHalfWidth, libraryRooms, roomDepth,
-  roomOuterWall, tableHalfDepth, tableHalfWidth, tableX,
+  roomOuterWall, rulesDesk, tableHalfDepth, tableHalfWidth, tableX,
 } from './libraryLayout'
 import { createWoodTexture } from './woodTexture'
 
@@ -29,7 +31,13 @@ export function furnishLibrary(scene: Scene) {
   const boxShape = geometry(new BoxGeometry())
   const sphere = geometry(new SphereGeometry(1, 24, 16))
   const cylinder = geometry(new CylinderGeometry(1, 1, 1, 24))
-  const torus = geometry(new TorusGeometry(1, 0.09, 8, 24))
+  const exhibitShapes: Record<ExhibitShape, BufferGeometry> = {
+    box: boxShape,
+    sphere,
+    cylinder,
+    dome: geometry(new SphereGeometry(1, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2)),
+    cone: geometry(new CylinderGeometry(0, 1, 1, 24)),
+  }
   const plaster = material('#a49677')
   const ceiling = material('#8e755a')
   const walnut = material(wood ? '#e2ba92' : '#65402c', wood ?? null)
@@ -37,6 +45,13 @@ export function furnishLibrary(scene: Scene) {
   const trim = material('#93683d')
   const gold = material('#ba914a')
   const paper = material('#e0cb9a')
+  const exhibitFinishes: Record<ExhibitFinish, Material> = {
+    wood: walnut, dark, brass: gold, paper,
+    olive: material('#5e6843'),
+    metal: material('#9eacac'),
+    screen: material('#506965'),
+    amber: material('#dec07d'),
+  }
   const lampGlass = new MeshBasicMaterial({ color: '#ffe1a3' })
   materials.push(lampGlass)
 
@@ -76,6 +91,18 @@ export function furnishLibrary(scene: Scene) {
     lamp(0, z)
     box(scene, walnut, 0, 3.61, z, corridorHalfWidth * 2, 0.22, 0.17)
   }
+
+  const { x: deskX, z: deskZ, halfWidth, halfDepth } = rulesDesk
+  box(scene, walnut, deskX, 0.85, deskZ, halfWidth * 2, 0.12, halfDepth * 2)
+  box(scene, trim, deskX, 0.804, deskZ, halfWidth * 2 + 0.02, 0.035, halfDepth * 2 + 0.018)
+  box(scene, dark, deskX, 0.74, deskZ, halfWidth * 2 - 0.14, 0.11, halfDepth * 2 - 0.13)
+  for (const dx of [-0.57, 0.57]) {
+    for (const dz of [-0.31, 0.31]) box(scene, walnut, deskX + dx, 0.41, deskZ + dz, 0.09, 0.82, 0.09)
+  }
+  const rulesBook = createRulesBook()
+  rulesBook.book.position.set(deskX, 1.074, deskZ)
+  rulesBook.book.rotation.x = -1.14
+  scene.add(rulesBook.book)
 
   const hallwayWall = (x: number, start: number, end: number) => {
     const width = end - start
@@ -177,35 +204,26 @@ export function furnishLibrary(scene: Scene) {
     box(scene, paper, x - room.side * 0.47, 0.956, z - 0.19, 0.2, 0.068, 0.3)
     box(scene, dark, x - room.side * 0.47, 0.993, z - 0.19, 0.21, 0.015, 0.31)
 
-    const exhibitX = x + room.side * 0.44
-    if (room.exhibit === 'radio') {
-      box(scene, walnut, exhibitX, 1.12, z, 0.43, 0.4, 0.66)
-      box(scene, paper, exhibitX - room.side * 0.218, 1.18, z - 0.05, 0.02, 0.19, 0.42)
-      for (const dz of [-0.16, 0.16]) {
-        mesh(scene, cylinder, gold, exhibitX - room.side * 0.23, 1.01, z + dz, 0.035, 0.05, 0.035).rotation.z = Math.PI / 2
-      }
-      box(scene, gold, exhibitX + room.side * 0.15, 1.56, z - 0.24, 0.018, 0.49, 0.018)
-    } else if (room.exhibit === 'globe') {
-      mesh(scene, cylinder, gold, exhibitX, 0.96, z, 0.2, 0.08, 0.2)
-      mesh(scene, sphere, material('#536f75'), exhibitX, 1.26, z, 0.23, 0.23, 0.23)
-      mesh(scene, torus, gold, exhibitX, 1.26, z, 0.26, 0.26, 0.26).rotation.y = Math.PI / 2
-    } else if (room.exhibit === 'clock' || room.exhibit === 'gears') {
-      box(scene, walnut, exhibitX, 0.98, z, 0.43, 0.13, 0.62)
-      mesh(scene, cylinder, room.exhibit === 'clock' ? paper : gold, exhibitX, 1.21, z, 0.23, 0.12, 0.23)
-        .rotation.z = Math.PI / 2
-      box(scene, dark, exhibitX - room.side * 0.063, 1.285, z, 0.012, 0.14, 0.022)
-      box(scene, dark, exhibitX - room.side * 0.064, 1.21, z - 0.054, 0.012, 0.022, 0.1)
-    }
+    const display = new Group()
+    display.position.set(x, 0.923, z)
+    display.rotation.y = -room.side * Math.PI / 2
+    scene.add(display)
+    addRoomExhibits(room.exhibit, (shape, finish, position, scale) =>
+      mesh(display, exhibitShapes[shape], exhibitFinishes[finish], ...position, ...scale))
   }
 
   const light = new DirectionalLight('#ffe3b4', 1.75)
   light.position.set(-4, 8, 3)
   scene.add(new HemisphereLight('#fff0d9', '#876747', 2.05), light)
 
-  return () => {
-    for (const geometry of geometries) geometry.dispose()
-    for (const material of materials) material.dispose()
-    for (const texture of textures) texture.dispose()
-    scene.traverse((object) => { if (object instanceof InstancedMesh) object.dispose() })
+  return {
+    showRulePage: rulesBook.showPage,
+    dispose: () => {
+      rulesBook.dispose()
+      for (const geometry of geometries) geometry.dispose()
+      for (const material of materials) material.dispose()
+      for (const texture of textures) texture.dispose()
+      scene.traverse((object) => { if (object instanceof InstancedMesh) object.dispose() })
+    },
   }
 }
